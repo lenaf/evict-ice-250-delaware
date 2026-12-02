@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 
 interface SignLetterFormProps {
   /** The letter's slug. */
@@ -17,17 +16,16 @@ const FIELDS = [
   { name: "name", label: "Full name *", autoComplete: "name" },
   { name: "title", label: "Title or role *", autoComplete: "organization-title" },
   { name: "organization", label: "Organization or congregation", autoComplete: "organization" },
-  { name: "email", label: "Email (optional, never shown)", autoComplete: "email", type: "email" },
+  { name: "email", label: "Email * (never shown)", autoComplete: "email", type: "email" },
 ] as const;
 
 type Values = Record<(typeof FIELDS)[number]["name"] | "website", string>;
 
 export const SignLetterForm: React.FC<SignLetterFormProps> = ({ letter, titleExamples }) => {
-  const router = useRouter();
   const [values, setValues] = useState<Values>({ name: "", title: "", organization: "", email: "", website: "" });
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "already" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
-  const complete = [values.name, values.title].every((v) => v.trim());
+  const complete = [values.name, values.title, values.email].every((v) => v.trim());
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,7 +39,6 @@ export const SignLetterForm: React.FC<SignLetterFormProps> = ({ letter, titleExa
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Something went wrong.");
       setStatus(data.already ? "already" : "done");
-      router.refresh();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Something went wrong.");
       setStatus("error");
@@ -52,7 +49,10 @@ export const SignLetterForm: React.FC<SignLetterFormProps> = ({ letter, titleExa
     return (
       <div className="text-center py-6">
         <p className="font-black text-3xl mb-2">{status === "done" ? "Thank you for signing!" : "You’ve already signed."}</p>
-        <p className="text-black/70">Share this letter so others can add their names.</p>
+        <p className="text-black/70">
+          {status === "done" && "We’ll confirm your signature before your name is listed. "}
+          Share this letter so others can add their names.
+        </p>
       </div>
     );
   }
@@ -88,7 +88,7 @@ export const SignLetterForm: React.FC<SignLetterFormProps> = ({ letter, titleExa
         className="hidden"
       />
       <p className="text-sm text-black/60">
-        Your name, title or role, and organization will be listed publicly with the letter. Your email stays private.
+        We confirm each signature before listing it. Once confirmed, your name, title or role, and organization appear publicly with the letter. Your email stays private and is only used to confirm.
       </p>
       <button
         type="submit"

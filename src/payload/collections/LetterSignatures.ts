@@ -37,10 +37,10 @@ export const LetterSignatures: CollectionConfig = {
   admin: {
     useAsTitle: "name",
     group: "Coalition",
-    defaultColumns: ["name", "title", "organization", "letter", "source", "signedAt", "hidden"],
+    defaultColumns: ["name", "title", "organization", "letter", "status", "source", "signedAt"],
     listSearchableFields: ["name", "title", "organization", "email"],
     description:
-      "People who signed a public letter. Use “Create New” to add someone who signed outside the website. Check “Hide from public list” to remove a signature from the site.",
+      "People who signed a public letter. Website signatures arrive as “Pending review”; set them to Approved to list them. Use “Create New” to add someone who signed outside the website.",
   },
   access: {
     read: ({ req: { user } }) => !!user,
@@ -79,13 +79,24 @@ export const LetterSignatures: CollectionConfig = {
       options: SECTORS.map((s) => ({ label: s, value: s })),
       admin: { position: "sidebar" },
     },
-    { name: "outreachLead", label: "Outreach lead", type: "text", admin: { position: "sidebar" } },
     {
-      name: "hidden",
-      type: "checkbox",
-      label: "Hide from public list",
-      defaultValue: false,
-      admin: { position: "sidebar" },
+      name: "status",
+      type: "select",
+      required: true,
+      defaultValue: "approved",
+      index: true,
+      options: [
+        { label: "Pending review", value: "pending" },
+        { label: "Approved (shown on site)", value: "approved" },
+        { label: "Declined", value: "declined" },
+      ],
+      admin: {
+        position: "sidebar",
+        description: "Only approved signatures are listed. Website signatures start as pending.",
+      },
     },
+    { name: "outreachLead", label: "Outreach lead", type: "text", admin: { position: "sidebar" } },
+    // Unused: status controls what's listed. Kept until its column is dropped.
+    { name: "hidden", type: "checkbox", defaultValue: false, admin: { hidden: true } },
   ],
 };

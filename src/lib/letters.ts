@@ -37,7 +37,7 @@ export async function getSignersFromLetter(letterId: number): Promise<PublicSign
     const payload = await getPayload();
     const result = await payload.find({
       collection: "letter-signatures",
-      where: { and: [{ letter: { equals: letterId } }, { hidden: { not_equals: true } }] },
+      where: { and: [{ letter: { equals: letterId } }, { status: { equals: "approved" } }] },
       select: { name: true, title: true, organization: true },
       sort: "signedAt",
       limit: 0,

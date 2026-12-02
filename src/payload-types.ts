@@ -709,7 +709,7 @@ export interface Letter {
   createdAt: string;
 }
 /**
- * People who signed a public letter. Use “Create New” to add someone who signed outside the website. Check “Hide from public list” to remove a signature from the site.
+ * People who signed a public letter. Website signatures arrive as “Pending review”; set them to Approved to list them. Use “Create New” to add someone who signed outside the website.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "letter-signatures".
@@ -746,6 +746,10 @@ export interface LetterSignature {
         | 'Other Professionals'
       )
     | null;
+  /**
+   * Only approved signatures are listed. Website signatures start as pending.
+   */
+  status: 'pending' | 'approved' | 'declined';
   outreachLead?: string | null;
   hidden?: boolean | null;
   updatedAt: string;
@@ -1171,6 +1175,7 @@ export interface LetterSignaturesSelect<T extends boolean = true> {
   signedAt?: T;
   source?: T;
   sector?: T;
+  status?: T;
   outreachLead?: T;
   hidden?: T;
   updatedAt?: T;
