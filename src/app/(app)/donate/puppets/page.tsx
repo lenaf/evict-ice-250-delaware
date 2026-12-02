@@ -128,7 +128,7 @@ export default async function PuppetsDonatePage({
 
         {/* Donate widget */}
         <div className="lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-28">
-          <DonateWidget campaign="puppets" />
+          <DonateWidget />
           <p className="text-sm text-white/70 mt-4">
             Prefer to give by check? Email{" "}
             <a
