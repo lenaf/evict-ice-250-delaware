@@ -18,13 +18,13 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: "Evict ICE from 250 Delaware",
-  url: "https://evictice250delaware.com",
+  url: "https://www.evictice250delaware.com",
   description:
     "Community campaign to evict ICE from 250 Delaware Avenue in Buffalo, NY. Uniland leases space to DHS for deportation operations across New York State.",
   publisher: {
     "@type": "Organization",
     name: "Evict ICE 250 Delaware",
-    url: "https://evictice250delaware.com",
+    url: "https://www.evictice250delaware.com",
     address: {
       "@type": "PostalAddress",
       streetAddress: "250 Delaware Avenue",

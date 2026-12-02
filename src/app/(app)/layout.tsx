@@ -15,7 +15,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://evictice250delaware.com"),
+  metadataBase: new URL("https://www.evictice250delaware.com"),
   title: {
     default: "Evict ICE from 250 Delaware - Buffalo, NY Community Campaign",
     template: "%s | Evict ICE 250 Delaware",
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
     title: "Evict ICE from 250 Delaware - Buffalo, NY",
     description:
       "Uniland leases 250 Delaware to DHS for ICE operations. Join Buffalonians organizing to stop the lease renewal.",
-    url: "https://evictice250delaware.com",
+    url: "https://www.evictice250delaware.com",
     siteName: "Evict ICE 250 Delaware",
     locale: "en_US",
     type: "website",
@@ -61,7 +61,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
   },
   alternates: {
-    canonical: "https://evictice250delaware.com",
+    canonical: "https://www.evictice250delaware.com",
   },
   robots: {
     index: true,
