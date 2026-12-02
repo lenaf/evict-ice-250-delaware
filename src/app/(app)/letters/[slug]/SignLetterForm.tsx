@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 interface SignLetterFormProps {
   /** The letter's slug. */
   letter: string;
+  /** Placeholder for the Title box. */
+  titleExamples?: string | null;
 }
 
 const INPUT =
@@ -13,19 +15,19 @@ const INPUT =
 
 const FIELDS = [
   { name: "name", label: "Full name *", autoComplete: "name" },
-  { name: "title", label: "Title *", autoComplete: "organization-title", placeholder: "e.g. Pastor, Executive Director" },
-  { name: "organization", label: "Organization or congregation *", autoComplete: "organization" },
+  { name: "title", label: "Title or role *", autoComplete: "organization-title" },
+  { name: "organization", label: "Organization or congregation", autoComplete: "organization" },
   { name: "email", label: "Email (optional, never shown)", autoComplete: "email", type: "email" },
 ] as const;
 
 type Values = Record<(typeof FIELDS)[number]["name"] | "website", string>;
 
-export const SignLetterForm: React.FC<SignLetterFormProps> = ({ letter }) => {
+export const SignLetterForm: React.FC<SignLetterFormProps> = ({ letter, titleExamples }) => {
   const router = useRouter();
   const [values, setValues] = useState<Values>({ name: "", title: "", organization: "", email: "", website: "" });
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "already" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
-  const complete = [values.name, values.title, values.organization].every((v) => v.trim());
+  const complete = [values.name, values.title].every((v) => v.trim());
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,7 +67,7 @@ export const SignLetterForm: React.FC<SignLetterFormProps> = ({ letter }) => {
               type={"type" in f ? f.type : "text"}
               name={f.name}
               autoComplete={f.autoComplete}
-              placeholder={"placeholder" in f ? f.placeholder : undefined}
+              placeholder={f.name === "title" && titleExamples ? `e.g. ${titleExamples}` : undefined}
               maxLength={200}
               value={values[f.name]}
               onChange={(e) => setValues({ ...values, [f.name]: e.target.value })}
@@ -86,7 +88,7 @@ export const SignLetterForm: React.FC<SignLetterFormProps> = ({ letter }) => {
         className="hidden"
       />
       <p className="text-sm text-black/60">
-        Your name, title, and organization will be listed publicly with the letter. Your email stays private.
+        Your name, title or role, and organization will be listed publicly with the letter. Your email stays private.
       </p>
       <button
         type="submit"

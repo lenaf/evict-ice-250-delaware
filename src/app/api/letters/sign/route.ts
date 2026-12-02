@@ -22,8 +22,8 @@ export async function POST(request: Request) {
   const title = clean(body.title);
   const organization = clean(body.organization);
   const email = clean(body.email).toLowerCase();
-  if (!slug || !name || !title || !organization) {
-    return NextResponse.json({ error: "Name, title, and organization are required." }, { status: 400 });
+  if (!slug || !name || !title) {
+    return NextResponse.json({ error: "Name and title or role are required." }, { status: 400 });
   }
   if (email && !EMAIL_RE.test(email)) {
     return NextResponse.json({ error: "That email doesn’t look right." }, { status: 400 });

@@ -14,15 +14,15 @@ const slugFromLetter = async (payload: Payload, letter: unknown): Promise<string
 };
 
 export const SECTORS = [
+  "Elected Officials",
   "Faith Leaders",
   "Nonprofit",
-  "Arts",
-  "Business & Financial",
-  "Educators",
-  "Elected Officials",
   "Foundations",
+  "Educators",
   "Lawyers",
   "Therapists & Doctors",
+  "Arts",
+  "Business & Financial",
   "Other Professionals",
 ] as const;
 

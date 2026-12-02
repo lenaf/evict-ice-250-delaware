@@ -684,6 +684,10 @@ export interface Letter {
    */
   byline: string;
   /**
+   * Placeholder in the sign form's Title box, e.g. Pastor, Rabbi, Imam.
+   */
+  titleExamples?: string | null;
+  /**
    * The letter text. Use the bullet list button for bullets.
    */
   body: {
@@ -730,15 +734,15 @@ export interface LetterSignature {
   source: 'manual' | 'online';
   sector?:
     | (
+        | 'Elected Officials'
         | 'Faith Leaders'
         | 'Nonprofit'
-        | 'Arts'
-        | 'Business & Financial'
-        | 'Educators'
-        | 'Elected Officials'
         | 'Foundations'
+        | 'Educators'
         | 'Lawyers'
         | 'Therapists & Doctors'
+        | 'Arts'
+        | 'Business & Financial'
         | 'Other Professionals'
       )
     | null;
@@ -1149,6 +1153,7 @@ export interface LettersSelect<T extends boolean = true> {
   slug?: T;
   title?: T;
   byline?: T;
+  titleExamples?: T;
   body?: T;
   updatedAt?: T;
   createdAt?: T;

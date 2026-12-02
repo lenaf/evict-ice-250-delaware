@@ -31,7 +31,7 @@ export async function getLetterBySlug(slug: string): Promise<Letter | null> {
   }
 }
 
-// Visible signers for a letter, in the order they signed.
+// Visible signers for a letter.
 export async function getSignersFromLetter(letterId: number): Promise<PublicSigner[]> {
   try {
     const payload = await getPayload();

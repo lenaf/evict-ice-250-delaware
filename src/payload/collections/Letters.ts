@@ -41,6 +41,12 @@ export const Letters: CollectionConfig = {
     { name: "title", type: "text", required: true },
     { name: "byline", type: "text", required: true, admin: { description: "Shown under the title." } },
     {
+      name: "titleExamples",
+      label: "Title examples",
+      type: "text",
+      admin: { description: "Placeholder in the sign form's Title box, e.g. Pastor, Rabbi, Imam." },
+    },
+    {
       name: "body",
       type: "richText",
       required: true,

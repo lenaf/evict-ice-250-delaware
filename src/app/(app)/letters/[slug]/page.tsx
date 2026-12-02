@@ -5,6 +5,7 @@ import { Section } from "@/components/Section";
 import { DEFAULT_OG_IMAGE } from "@/lib/metadata";
 import { getLetterBySlug, getLetters, getSignersFromLetter } from "@/lib/letters";
 import { LetterBody } from "./LetterBody";
+import { SignerList } from "./SignerList";
 import { SignLetterForm } from "./SignLetterForm";
 
 interface LetterPageProps {
@@ -63,22 +64,10 @@ export default async function LetterPage({ params }: LetterPageProps) {
         <div className={COLUMN}>
           <h2 className="font-black text-3xl md:text-4xl uppercase mb-2">Signed by</h2>
           <p className="text-lg text-white/60 mb-8">
-            {signers.length} {signers.length === 1 ? "person has" : "people have"} signed
+            {signers.length}{" "}
+            {signers.length === 1 ? `${letter.name.toLowerCase().replace(/s$/, "")} has` : `${letter.name.toLowerCase()} have`} signed
           </p>
-          {signers.length > 0 && (
-            <ol className="grid sm:grid-cols-2 gap-x-10 gap-y-5">
-              {signers.map((s) => (
-                <li key={s.id}>
-                  <p className="font-bold text-lg leading-snug">{s.name}</p>
-                  {(s.title || s.organization) && (
-                    <p className="text-sm text-white/60 leading-snug">
-                      {[s.title, s.organization].filter(Boolean).join(", ")}
-                    </p>
-                  )}
-                </li>
-              ))}
-            </ol>
-          )}
+          <SignerList signers={signers} />
         </div>
       </Section>
 
@@ -86,7 +75,7 @@ export default async function LetterPage({ params }: LetterPageProps) {
         <div className={COLUMN}>
           <h2 className="font-black text-3xl md:text-4xl uppercase mb-6">Add your name</h2>
           <div className="bg-white text-black border-2 border-black p-6 md:p-8">
-            <SignLetterForm letter={letter.slug} />
+            <SignLetterForm letter={letter.slug} titleExamples={letter.titleExamples} />
           </div>
         </div>
       </Section>
