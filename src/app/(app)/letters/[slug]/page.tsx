@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Section } from "@/components/Section";
 import { DEFAULT_OG_IMAGE } from "@/lib/metadata";
@@ -35,8 +36,20 @@ export default async function LetterPage({ params }: LetterPageProps) {
     <main className="min-h-screen">
       <Section variant="blue" hero>
         <div className={COLUMN}>
+          <Link
+            href="/letters"
+            className="inline-block mb-5 font-bold text-sm uppercase tracking-wider text-white/80 hover:text-[#FFD600] transition"
+          >
+            &larr; All letters
+          </Link>
           <h1 className="font-black text-4xl md:text-5xl uppercase leading-none mb-4">{letter.title}</h1>
-          <p className="text-2xl md:text-3xl font-bold">{letter.byline}</p>
+          <p className="text-2xl md:text-3xl font-bold mb-8">{letter.byline}</p>
+          <a
+            href="#sign"
+            className="inline-block bg-[#DC2626] hover:bg-black text-white font-black text-lg uppercase tracking-wider px-8 py-4 border-2 border-black transition cursor-pointer"
+          >
+            Add your name &darr;
+          </a>
         </div>
       </Section>
 
@@ -46,33 +59,35 @@ export default async function LetterPage({ params }: LetterPageProps) {
         </article>
       </Section>
 
-      <Section variant="blue" id="sign" className="scroll-mt-24">
-        <div className={COLUMN}>
-          <h2 className="font-black text-3xl md:text-4xl uppercase mb-6">Sign the letter</h2>
-          <div className="bg-white text-black border-2 border-black p-6 md:p-8">
-            <SignLetterForm letter={letter.slug} />
-          </div>
-        </div>
-      </Section>
-
       <Section variant="black">
         <div className={COLUMN}>
           <h2 className="font-black text-3xl md:text-4xl uppercase mb-2">Signed by</h2>
-          <p className="text-white/60 mb-6">
-            {signers.length} {signers.length === 1 ? "signature" : "signatures"}
+          <p className="text-lg text-white/60 mb-8">
+            {signers.length} {signers.length === 1 ? "person has" : "people have"} signed
           </p>
           {signers.length > 0 && (
-            <ol className="bg-white text-black divide-y-2 divide-black/10 border-2 border-black">
+            <ol className="grid sm:grid-cols-2 gap-x-10 gap-y-5">
               {signers.map((s) => (
-                <li key={s.id} className="px-4 py-3">
-                  <span className="font-bold">{s.name}</span>
+                <li key={s.id}>
+                  <p className="font-bold text-lg leading-snug">{s.name}</p>
                   {(s.title || s.organization) && (
-                    <span className="text-black/70">, {[s.title, s.organization].filter(Boolean).join(", ")}</span>
+                    <p className="text-sm text-white/60 leading-snug">
+                      {[s.title, s.organization].filter(Boolean).join(", ")}
+                    </p>
                   )}
                 </li>
               ))}
             </ol>
           )}
+        </div>
+      </Section>
+
+      <Section variant="blue" id="sign" className="scroll-mt-24">
+        <div className={COLUMN}>
+          <h2 className="font-black text-3xl md:text-4xl uppercase mb-6">Add your name</h2>
+          <div className="bg-white text-black border-2 border-black p-6 md:p-8">
+            <SignLetterForm letter={letter.slug} />
+          </div>
         </div>
       </Section>
     </main>

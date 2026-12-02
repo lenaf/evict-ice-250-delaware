@@ -13,8 +13,8 @@ const INPUT =
 
 const FIELDS = [
   { name: "name", label: "Full name *", autoComplete: "name" },
-  { name: "title", label: "Title", autoComplete: "organization-title", placeholder: "e.g. Pastor, Executive Director" },
-  { name: "organization", label: "Organization or congregation", autoComplete: "organization" },
+  { name: "title", label: "Title *", autoComplete: "organization-title", placeholder: "e.g. Pastor, Executive Director" },
+  { name: "organization", label: "Organization or congregation *", autoComplete: "organization" },
   { name: "email", label: "Email (optional, never shown)", autoComplete: "email", type: "email" },
 ] as const;
 
@@ -25,6 +25,7 @@ export const SignLetterForm: React.FC<SignLetterFormProps> = ({ letter }) => {
   const [values, setValues] = useState<Values>({ name: "", title: "", organization: "", email: "", website: "" });
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "already" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
+  const complete = [values.name, values.title, values.organization].every((v) => v.trim());
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -89,7 +90,7 @@ export const SignLetterForm: React.FC<SignLetterFormProps> = ({ letter }) => {
       </p>
       <button
         type="submit"
-        disabled={!values.name.trim() || status === "sending"}
+        disabled={!complete || status === "sending"}
         className="w-full bg-[#DC2626] hover:bg-black disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer text-white font-black text-lg tracking-wider py-3 px-6 border-2 border-black uppercase transition"
       >
         {status === "sending" ? "Signing…" : "Sign the letter"}
