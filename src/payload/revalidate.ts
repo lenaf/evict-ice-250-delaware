@@ -35,6 +35,12 @@ export function revalidatePress() {
   safe("/news");
 }
 
+// A signature changed → revalidate the letters index (counts) and that letter.
+export function revalidateLetters(slug?: string | null) {
+  safe("/letters");
+  if (slug) safe(`/letters/${slug}`);
+}
+
 // Media changed → revalidate every page, since any of them can render it.
 export function revalidateAll() {
   try {

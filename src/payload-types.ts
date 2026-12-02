@@ -76,6 +76,8 @@ export interface Config {
     'press-releases': PressRelease;
     groundPhotos: GroundPhoto;
     statements: Statement;
+    letters: Letter;
+    'letter-signatures': LetterSignature;
     auditLog: AuditLog;
     users: User;
     media: Media;
@@ -95,6 +97,8 @@ export interface Config {
     'press-releases': PressReleasesSelect<false> | PressReleasesSelect<true>;
     groundPhotos: GroundPhotosSelect<false> | GroundPhotosSelect<true>;
     statements: StatementsSelect<false> | StatementsSelect<true>;
+    letters: LettersSelect<false> | LettersSelect<true>;
+    'letter-signatures': LetterSignaturesSelect<false> | LetterSignaturesSelect<true>;
     auditLog: AuditLogSelect<false> | AuditLogSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -658,6 +662,67 @@ export interface Statement {
   createdAt: string;
 }
 /**
+ * Public letters on /letters. Drag rows to reorder them on the letters page.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "letters".
+ */
+export interface Letter {
+  id: number;
+  _order?: string | null;
+  /**
+   * Short name shown in the admin and on the letters page, e.g. Faith Leaders.
+   */
+  name: string;
+  /**
+   * Page address: /letters/<slug>. Changing it breaks links already shared.
+   */
+  slug: string;
+  title: string;
+  /**
+   * Shown under the title.
+   */
+  byline: string;
+  /**
+   * The letter text. Use the bullet list button for bullets.
+   */
+  body: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * People who signed a public letter. Use “Create New” to add someone who signed outside the website. Check “Hide from public list” to remove a signature from the site.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "letter-signatures".
+ */
+export interface LetterSignature {
+  id: number;
+  letter: number | Letter;
+  name: string;
+  /**
+   * e.g. Pastor, Executive Director.
+   */
+  title?: string | null;
+  hidden?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Who added, edited, or deleted events and CMS content. Newest first. Read-only.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -767,6 +832,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'statements';
         value: number | Statement;
+      } | null)
+    | ({
+        relationTo: 'letters';
+        value: number | Letter;
+      } | null)
+    | ({
+        relationTo: 'letter-signatures';
+        value: number | LetterSignature;
       } | null)
     | ({
         relationTo: 'auditLog';
@@ -1038,6 +1111,32 @@ export interface StatementsSelect<T extends boolean = true> {
   href?: T;
   keyPoint?: T;
   statement?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "letters_select".
+ */
+export interface LettersSelect<T extends boolean = true> {
+  _order?: T;
+  name?: T;
+  slug?: T;
+  title?: T;
+  byline?: T;
+  body?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "letter-signatures_select".
+ */
+export interface LetterSignaturesSelect<T extends boolean = true> {
+  letter?: T;
+  name?: T;
+  title?: T;
+  hidden?: T;
   updatedAt?: T;
   createdAt?: T;
 }

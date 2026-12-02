@@ -1,0 +1,51 @@
+import { NextResponse } from "next/server";
+import { getPayload } from "@/lib/payload";
+
+const MAX = 200;
+
+const clean = (v: unknown) => (typeof v === "string" ? v.trim().replace(/\s+/g, " ").slice(0, MAX) : "");
+
+export async function POST(request: Request) {
+  let body: Record<string, unknown>;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  }
+
+  // Honeypot: bots fill every field. Pretend it worked.
+  if (clean(body.website)) return NextResponse.json({ ok: true });
+
+  const slug = clean(body.letter);
+  const name = clean(body.name);
+  const title = clean(body.title);
+  if (!slug || !name) {
+    return NextResponse.json({ error: "Name is required." }, { status: 400 });
+  }
+
+  try {
+    const payload = await getPayload();
+    const found = await payload.find({ collection: "letters", where: { slug: { equals: slug } }, limit: 1, depth: 0 });
+    const letter = found.docs[0]?.id;
+    if (!letter) return NextResponse.json({ error: "Letter not found." }, { status: 404 });
+
+    // Same name + title on the same letter counts as already signed.
+    const existing = await payload.find({
+      collection: "letter-signatures",
+      where: { and: [{ letter: { equals: letter } }, { name: { equals: name } }, { title: { equals: title } }] },
+      limit: 1,
+      overrideAccess: true,
+    });
+    if (existing.docs.length) return NextResponse.json({ ok: true, already: true });
+
+    await payload.create({
+      collection: "letter-signatures",
+      data: { letter, name, title },
+      overrideAccess: true,
+    });
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    console.error("[letters/sign] failed:", err);
+    return NextResponse.json({ error: "Couldn't save your signature. Please try again." }, { status: 500 });
+  }
+}
