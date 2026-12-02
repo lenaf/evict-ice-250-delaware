@@ -5,6 +5,7 @@ import { Section } from "@/components/Section";
 import { LETTERS_OG_IMAGE } from "@/lib/metadata";
 import { getLetterBySlug, getLetters, getSignersFromLetter } from "@/lib/letters";
 import { LetterBody } from "./LetterBody";
+import { SavePdfButton } from "./SavePdfButton";
 import { SignerList } from "./SignerList";
 import { SignLetterForm } from "./SignLetterForm";
 
@@ -61,9 +62,18 @@ export default async function LetterPage({ params }: LetterPageProps) {
       </Section>
 
       <Section variant="white">
-        <article className={COLUMN}>
-          <LetterBody content={letter.body} />
-        </article>
+        <div className={COLUMN}>
+          <div className="flex justify-end mb-3">
+            <SavePdfButton />
+          </div>
+          <article className="print-only-this border-2 border-black/10 p-6 md:p-12">
+            <div className="hidden print:block mb-8">
+              <h1 className="font-black text-3xl uppercase mb-2">{letter.title}</h1>
+              <p className="text-xl font-bold">{letter.byline}</p>
+            </div>
+            <LetterBody content={letter.body} />
+          </article>
+        </div>
       </Section>
 
       <Section variant="black">

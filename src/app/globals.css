@@ -172,3 +172,21 @@
   .an-embed li.core_field:has(#form-email) { grid-column: 1 / -1; }
   .an-embed li.core_field:has(#form-zip_code) { grid-column: 1 / -1; }
 }
+
+/* Printing a letter page prints only the letter (.print-only-this): everything
+   that isn't the letter, inside it, or around it is dropped. */
+@media print {
+  body:has(.print-only-this) *:not(:has(.print-only-this)):not(.print-only-this):not(.print-only-this *) {
+    display: none !important;
+  }
+  body:has(.print-only-this) {
+    background: #fff !important;
+  }
+  body:has(.print-only-this) * {
+    background: transparent !important;
+    margin-top: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-width: 0 !important;
+  }
+}
