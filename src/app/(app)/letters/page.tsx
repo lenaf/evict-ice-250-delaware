@@ -31,16 +31,15 @@ export default async function LettersPage() {
           <Link
             key={letter.id}
             href={`/letters/${letter.slug}`}
-            className="block bg-white border-2 border-black hover:border-[#DC2626] p-6 md:p-8 transition"
+            className="group block bg-white border-2 border-black hover:border-[#DC2626] p-6 md:p-8 transition"
           >
-            <h2 className="font-black text-2xl md:text-3xl leading-tight mb-1">From {letter.name}</h2>
-            <p className="text-black/60 mb-6">{letter.title}</p>
+            <h2 className="font-black text-2xl md:text-3xl leading-tight mb-6">From {letter.name}</h2>
             <div className="flex items-center justify-between gap-4">
               <span className="text-sm font-bold">
                 {counts[i]} {counts[i] === 1 ? "signature" : "signatures"}
               </span>
-              <span className="bg-[#DC2626] text-white font-black uppercase tracking-wider px-4 py-2 border-2 border-[#DC2626]">
-                Read &amp; Sign
+              <span className="font-black text-sm uppercase tracking-wider text-[#DC2626] group-hover:underline underline-offset-4">
+                Read &amp; sign &rarr;
               </span>
             </div>
           </Link>
