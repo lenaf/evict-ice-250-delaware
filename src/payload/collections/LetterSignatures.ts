@@ -13,8 +13,21 @@ const slugFromLetter = async (payload: Payload, letter: unknown): Promise<string
   }
 };
 
+export const SECTORS = [
+  "Faith Leaders",
+  "Nonprofit",
+  "Arts",
+  "Business & Financial",
+  "Educators",
+  "Elected Officials",
+  "Foundations",
+  "Lawyers",
+  "Therapists & Doctors",
+  "Other Professionals",
+] as const;
+
 // Signatures on the public letters (/letters/<slug>), from the site's sign form
-// or added here by an admin.
+// (source "online") or added here by an admin (source "manual").
 export const LetterSignatures: CollectionConfig = {
   slug: "letter-signatures" as const,
   hooks: {
@@ -24,8 +37,8 @@ export const LetterSignatures: CollectionConfig = {
   admin: {
     useAsTitle: "name",
     group: "Coalition",
-    defaultColumns: ["name", "title", "letter", "hidden", "createdAt"],
-    listSearchableFields: ["name", "title"],
+    defaultColumns: ["name", "title", "organization", "letter", "source", "signedAt", "hidden"],
+    listSearchableFields: ["name", "title", "organization", "email"],
     description:
       "People who signed a public letter. Use “Create New” to add someone who signed outside the website. Check “Hide from public list” to remove a signature from the site.",
   },
@@ -39,6 +52,34 @@ export const LetterSignatures: CollectionConfig = {
     { name: "letter", type: "relationship", relationTo: "letters", required: true, index: true },
     { name: "name", type: "text", required: true },
     { name: "title", type: "text", admin: { description: "e.g. Pastor, Executive Director." } },
+    { name: "organization", type: "text", admin: { description: "Organization or congregation." } },
+    { name: "email", type: "email", admin: { description: "Private. Never shown on the site." } },
+    {
+      name: "signedAt",
+      label: "Date signed",
+      type: "date",
+      required: true,
+      defaultValue: () => new Date().toISOString(),
+      admin: { position: "sidebar", date: { pickerAppearance: "dayOnly" } },
+    },
+    {
+      name: "source",
+      type: "select",
+      required: true,
+      defaultValue: "manual",
+      options: [
+        { label: "Manual (added in admin)", value: "manual" },
+        { label: "Online (website form)", value: "online" },
+      ],
+      admin: { position: "sidebar" },
+    },
+    {
+      name: "sector",
+      type: "select",
+      options: SECTORS.map((s) => ({ label: s, value: s })),
+      admin: { position: "sidebar" },
+    },
+    { name: "outreachLead", label: "Outreach lead", type: "text", admin: { position: "sidebar" } },
     {
       name: "hidden",
       type: "checkbox",

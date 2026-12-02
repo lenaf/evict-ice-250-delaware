@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getPayload } from "@/lib/payload";
 
 const MAX = 200;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const clean = (v: unknown) => (typeof v === "string" ? v.trim().replace(/\s+/g, " ").slice(0, MAX) : "");
 
@@ -19,8 +20,13 @@ export async function POST(request: Request) {
   const slug = clean(body.letter);
   const name = clean(body.name);
   const title = clean(body.title);
+  const organization = clean(body.organization);
+  const email = clean(body.email).toLowerCase();
   if (!slug || !name) {
     return NextResponse.json({ error: "Name is required." }, { status: 400 });
+  }
+  if (email && !EMAIL_RE.test(email)) {
+    return NextResponse.json({ error: "That email doesn’t look right." }, { status: 400 });
   }
 
   try {
@@ -40,7 +46,15 @@ export async function POST(request: Request) {
 
     await payload.create({
       collection: "letter-signatures",
-      data: { letter, name, title },
+      data: {
+        letter,
+        name,
+        title,
+        organization,
+        ...(email ? { email } : {}),
+        signedAt: new Date().toISOString(),
+        source: "online",
+      },
       overrideAccess: true,
     });
     return NextResponse.json({ ok: true });

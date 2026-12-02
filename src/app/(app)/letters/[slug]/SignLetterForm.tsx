@@ -11,11 +11,18 @@ interface SignLetterFormProps {
 const INPUT =
   "w-full px-3 py-2 bg-white border-2 border-black text-base text-black placeholder:text-black/40 focus:outline-none focus:border-[#DC2626]";
 
+const FIELDS = [
+  { name: "name", label: "Full name *", autoComplete: "name" },
+  { name: "title", label: "Title", autoComplete: "organization-title", placeholder: "e.g. Pastor, Executive Director" },
+  { name: "organization", label: "Organization or congregation", autoComplete: "organization" },
+  { name: "email", label: "Email (optional, never shown)", autoComplete: "email", type: "email" },
+] as const;
+
+type Values = Record<(typeof FIELDS)[number]["name"] | "website", string>;
+
 export const SignLetterForm: React.FC<SignLetterFormProps> = ({ letter }) => {
   const router = useRouter();
-  const [name, setName] = useState("");
-  const [title, setTitle] = useState("");
-  const [website, setWebsite] = useState("");
+  const [values, setValues] = useState<Values>({ name: "", title: "", organization: "", email: "", website: "" });
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "already" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
 
@@ -26,7 +33,7 @@ export const SignLetterForm: React.FC<SignLetterFormProps> = ({ letter }) => {
       const res = await fetch("/api/letters/sign", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ letter, name, title, website }),
+        body: JSON.stringify({ ...values, letter }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Something went wrong.");
@@ -50,31 +57,21 @@ export const SignLetterForm: React.FC<SignLetterFormProps> = ({ letter }) => {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="grid gap-4 md:grid-cols-2">
-        <label className="block">
-          <span className="block text-sm font-bold mb-1">Full name *</span>
-          <input
-            type="text"
-            name="name"
-            autoComplete="name"
-            maxLength={200}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className={INPUT}
-          />
-        </label>
-        <label className="block">
-          <span className="block text-sm font-bold mb-1">Title</span>
-          <input
-            type="text"
-            name="title"
-            autoComplete="organization-title"
-            placeholder="e.g. Pastor, Executive Director"
-            maxLength={200}
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            className={INPUT}
-          />
-        </label>
+        {FIELDS.map((f) => (
+          <label key={f.name} className="block">
+            <span className="block text-sm font-bold mb-1">{f.label}</span>
+            <input
+              type={"type" in f ? f.type : "text"}
+              name={f.name}
+              autoComplete={f.autoComplete}
+              placeholder={"placeholder" in f ? f.placeholder : undefined}
+              maxLength={200}
+              value={values[f.name]}
+              onChange={(e) => setValues({ ...values, [f.name]: e.target.value })}
+              className={INPUT}
+            />
+          </label>
+        ))}
       </div>
       {/* Honeypot: hidden from people, filled by bots. */}
       <input
@@ -83,14 +80,16 @@ export const SignLetterForm: React.FC<SignLetterFormProps> = ({ letter }) => {
         tabIndex={-1}
         autoComplete="off"
         aria-hidden="true"
-        value={website}
-        onChange={(e) => setWebsite(e.target.value)}
+        value={values.website}
+        onChange={(e) => setValues({ ...values, website: e.target.value })}
         className="hidden"
       />
-      <p className="text-sm text-black/60">Your name and title will be listed publicly with the letter.</p>
+      <p className="text-sm text-black/60">
+        Your name, title, and organization will be listed publicly with the letter. Your email stays private.
+      </p>
       <button
         type="submit"
-        disabled={!name.trim() || status === "sending"}
+        disabled={!values.name.trim() || status === "sending"}
         className="w-full bg-[#DC2626] hover:bg-black disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer text-white font-black text-lg tracking-wider py-3 px-6 border-2 border-black uppercase transition"
       >
         {status === "sending" ? "Signing…" : "Sign the letter"}

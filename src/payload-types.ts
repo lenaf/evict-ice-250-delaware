@@ -718,6 +718,31 @@ export interface LetterSignature {
    * e.g. Pastor, Executive Director.
    */
   title?: string | null;
+  /**
+   * Organization or congregation.
+   */
+  organization?: string | null;
+  /**
+   * Private. Never shown on the site.
+   */
+  email?: string | null;
+  signedAt: string;
+  source: 'manual' | 'online';
+  sector?:
+    | (
+        | 'Faith Leaders'
+        | 'Nonprofit'
+        | 'Arts'
+        | 'Business & Financial'
+        | 'Educators'
+        | 'Elected Officials'
+        | 'Foundations'
+        | 'Lawyers'
+        | 'Therapists & Doctors'
+        | 'Other Professionals'
+      )
+    | null;
+  outreachLead?: string | null;
   hidden?: boolean | null;
   updatedAt: string;
   createdAt: string;
@@ -1136,6 +1161,12 @@ export interface LetterSignaturesSelect<T extends boolean = true> {
   letter?: T;
   name?: T;
   title?: T;
+  organization?: T;
+  email?: T;
+  signedAt?: T;
+  source?: T;
+  sector?: T;
+  outreachLead?: T;
   hidden?: T;
   updatedAt?: T;
   createdAt?: T;

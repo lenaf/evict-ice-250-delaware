@@ -66,7 +66,9 @@ export default async function LetterPage({ params }: LetterPageProps) {
               {signers.map((s) => (
                 <li key={s.id} className="px-4 py-3">
                   <span className="font-bold">{s.name}</span>
-                  {s.title && <span className="text-black/70">, {s.title}</span>}
+                  {(s.title || s.organization) && (
+                    <span className="text-black/70">, {[s.title, s.organization].filter(Boolean).join(", ")}</span>
+                  )}
                 </li>
               ))}
             </ol>

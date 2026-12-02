@@ -5,6 +5,7 @@ export interface PublicSigner {
   id: number;
   name: string;
   title?: string | null;
+  organization?: string | null;
 }
 
 // All letters in their admin drag order. Empty on any failure.
@@ -30,15 +31,15 @@ export async function getLetterBySlug(slug: string): Promise<Letter | null> {
   }
 }
 
-// Visible signers for a letter, oldest first.
+// Visible signers for a letter, in the order they signed.
 export async function getSignersFromLetter(letterId: number): Promise<PublicSigner[]> {
   try {
     const payload = await getPayload();
     const result = await payload.find({
       collection: "letter-signatures",
       where: { and: [{ letter: { equals: letterId } }, { hidden: { not_equals: true } }] },
-      select: { name: true, title: true },
-      sort: "createdAt",
+      select: { name: true, title: true, organization: true },
+      sort: "signedAt",
       limit: 0,
       pagination: false,
       overrideAccess: true,
