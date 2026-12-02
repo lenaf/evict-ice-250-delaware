@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { DonateWidget } from "./DonateWidget";
-import { DEFAULT_OG_IMAGE } from "@/lib/metadata";
 
 const title = "Donate";
 const description =
@@ -10,7 +9,7 @@ const description =
 export const metadata: Metadata = {
   title,
   description,
-  openGraph: { title, description, images: DEFAULT_OG_IMAGE },
+  openGraph: { title, description, images: [{ url: "/photos/puppets/montante-puppets-no-ice.jpg" }] },
 };
 
 const CONTACT_EMAIL = "evictice250delaware@proton.me";

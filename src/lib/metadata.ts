@@ -4,9 +4,19 @@
 // preview image.
 export const DEFAULT_OG_IMAGE = [
   {
-    url: "/opengraph-image",
+    url: "/og-image.png",
     width: 1200,
     height: 630,
     alt: "Evict ICE from 250 Delaware - Buffalo, NY Community Campaign",
+  },
+];
+
+// Preview image for /letters and each letter page.
+export const LETTERS_OG_IMAGE = [
+  {
+    url: "/photos/campaign/rally-megaphone-crowd.jpg",
+    width: 1800,
+    height: 1199,
+    alt: "Crowd rallying with Evict ICE signs outside 250 Delaware",
   },
 ];

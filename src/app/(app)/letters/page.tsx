@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Section } from "@/components/Section";
-import { DEFAULT_OG_IMAGE } from "@/lib/metadata";
+import { LETTERS_OG_IMAGE } from "@/lib/metadata";
 import { getLetters, getSignersFromLetter } from "@/lib/letters";
 
 const title = "Public Letters";
@@ -10,7 +10,8 @@ const description = "Read and sign the public calls to Evict ICE.";
 export const metadata: Metadata = {
   title,
   description,
-  openGraph: { title, description, images: DEFAULT_OG_IMAGE },
+  openGraph: { title, description, url: "/letters", images: LETTERS_OG_IMAGE },
+  alternates: { canonical: "/letters" },
 };
 
 // Refreshed when a letter or signature changes (revalidate hooks) or every 5 minutes.

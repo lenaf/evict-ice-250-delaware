@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Section } from "@/components/Section";
-import { DEFAULT_OG_IMAGE } from "@/lib/metadata";
+import { LETTERS_OG_IMAGE } from "@/lib/metadata";
 import { getLetterBySlug, getLetters, getSignersFromLetter } from "@/lib/letters";
 import { LetterBody } from "./LetterBody";
 import { SignerList } from "./SignerList";
@@ -22,7 +22,13 @@ export async function generateMetadata({ params }: LetterPageProps): Promise<Met
   if (!letter) return {};
   const title = `${letter.title}: ${letter.name}`;
   const description = `${letter.byline}. Read the letter and add your name.`;
-  return { title, description, openGraph: { title, description, images: DEFAULT_OG_IMAGE } };
+  const url = `/letters/${letter.slug}`;
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { title, description, url, images: LETTERS_OG_IMAGE },
+  };
 }
 
 // One centered reading column; every section lines up on its left edge.
