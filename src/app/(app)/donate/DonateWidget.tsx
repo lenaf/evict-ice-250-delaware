@@ -15,12 +15,12 @@ interface DonateWidgetProps {
 }
 
 export const DonateWidget: React.FC<DonateWidgetProps> = ({ form = "main" }) => (
-  <div className="bg-white text-black border-2 border-black p-5 md:p-6">
+  <div className="max-w-[440px]">
+    <p className="text-sm text-white mb-4">
+      Donations go to <strong>Our City Buffalo Inc</strong>, a 501(c)(3)
+      nonprofit, and are tax-deductible to the extent allowed by law.
+    </p>
     <Script src={GIVEBUTTER_SCRIPT} strategy="afterInteractive" />
     <givebutter-widget id={GIVEBUTTER_FORMS[form]} />
-    <p className="text-xs text-black/50 mt-3">
-      Donations go to Our City Buffalo Inc, a 501(c)(3) nonprofit, and are
-      tax-deductible to the extent allowed by law.
-    </p>
   </div>
 );
