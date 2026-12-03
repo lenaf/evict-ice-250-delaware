@@ -786,6 +786,10 @@ export interface Product {
    */
   active?: boolean | null;
   image?: (number | null) | Media;
+  /**
+   * Shown as thumbnails under the main photo. Drag to reorder.
+   */
+  morePhotos?: (number | Media)[] | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1236,6 +1240,7 @@ export interface ProductsSelect<T extends boolean = true> {
   price?: T;
   active?: T;
   image?: T;
+  morePhotos?: T;
   updatedAt?: T;
   createdAt?: T;
 }

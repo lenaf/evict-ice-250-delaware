@@ -30,7 +30,7 @@ export async function POST(request: Request) {
           unit_amount: Math.round(p.price * 100),
           product_data: {
             name: p.name,
-            ...(p.image.startsWith("https://") ? { images: [p.image] } : {}),
+            images: p.photos.map((ph) => ph.src).filter((src) => src.startsWith("https://")).slice(0, 8),
           },
         },
       })),

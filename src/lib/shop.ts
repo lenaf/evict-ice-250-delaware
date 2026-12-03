@@ -6,8 +6,12 @@ export interface ShopProduct {
   name: string;
   description: string;
   price: number; // dollars
-  image: string;
-  imageAlt: string;
+  photos: ShopPhoto[]; // main photo first
+}
+
+export interface ShopPhoto {
+  src: string;
+  alt: string;
 }
 
 export const formatPrice = (dollars: number) =>

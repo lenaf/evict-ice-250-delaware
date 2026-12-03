@@ -391,8 +391,9 @@ export const getShopProducts = async (): Promise<ShopProduct[]> => {
         name: (d.name as string) ?? "",
         description: (d.description as string) ?? "",
         price: Number(d.price) || 0,
-        image: mediaUrl(d.image),
-        imageAlt: mediaAlt(d.image),
+        photos: [d.image, ...((d.morePhotos as unknown[]) ?? [])]
+          .map((m) => ({ src: mediaUrl(m), alt: mediaAlt(m) }))
+          .filter((ph) => ph.src),
       };
     });
   } catch (err) {

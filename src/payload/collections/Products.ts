@@ -43,6 +43,14 @@ export const Products: CollectionConfig = {
         },
       ],
     },
-    { name: "image", type: "upload", relationTo: "media" },
+    { name: "image", type: "upload", relationTo: "media", label: "Main photo" },
+    {
+      name: "morePhotos",
+      type: "upload",
+      relationTo: "media",
+      hasMany: true,
+      label: "More photos",
+      admin: { description: "Shown as thumbnails under the main photo. Drag to reorder." },
+    },
   ],
 };

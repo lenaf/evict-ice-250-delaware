@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import Image from "next/image";
 import { formatPrice, MAX_QTY, type ShopProduct } from "@/lib/shop";
+import { ProductPhotos } from "./ProductPhotos";
 
 interface ShopCartProps {
   products: ShopProduct[];
@@ -50,11 +50,7 @@ export const ShopCart: React.FC<ShopCartProps> = ({ products }) => {
           const n = qty[p.id] ?? 0;
           return (
             <li key={p.id} className="border-2 border-black bg-white hover:border-[#DC2626] transition flex flex-col">
-              <div className="relative aspect-[4/3] border-b-2 border-black bg-[#FFD600]">
-                {p.image && (
-                  <Image src={p.image} alt={p.imageAlt || p.name} fill sizes="(min-width: 640px) 384px, 90vw" className="object-cover" />
-                )}
-              </div>
+              <ProductPhotos name={p.name} photos={p.photos} />
               <div className="p-4 flex flex-col gap-2 flex-1">
                 <h2 className="font-black uppercase text-xl leading-tight">{p.name}</h2>
                 {p.description && <p className="text-sm leading-relaxed whitespace-pre-line">{p.description}</p>}
