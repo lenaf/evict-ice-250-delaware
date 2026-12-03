@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { Section } from "@/components/Section";
 import { getShopProducts } from "@/lib/payload";
-import { PICKUP_NOTE } from "@/lib/shop";
 import { ShopCart } from "./ShopCart";
 
 const title = "Shop";
-const description = "Holiday cards from the campaign to evict ICE from 250 Delaware in Buffalo.";
+const description = "Holiday cards and more from the campaign to evict ICE from 250 Delaware in Buffalo.";
 
 export const metadata: Metadata = { title, description, openGraph: { title, description } };
 
@@ -27,10 +26,9 @@ export default async function ShopPage({
             Checkout canceled. No charge was made.
           </div>
         )}
-        <h1 className="uppercase tracking-tight font-black text-6xl md:text-8xl leading-[0.9] mb-4">
-          Holiday Cards
+        <h1 className="uppercase tracking-tight font-black text-6xl md:text-8xl leading-[0.9]">
+          Shop
         </h1>
-        <p className="font-bold text-base md:text-lg">{PICKUP_NOTE}</p>
       </Section>
       <Section variant="white">
         {products.length ? (

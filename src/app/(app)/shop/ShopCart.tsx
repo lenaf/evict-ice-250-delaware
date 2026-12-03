@@ -90,7 +90,7 @@ export const ShopCart: React.FC<ShopCartProps> = ({ products }) => {
           {loading ? "Opening checkout…" : "Checkout"}
         </button>
         {error && <p className="text-[#DC2626] font-bold text-sm mt-3">{error}</p>}
-        <p className="text-xs text-black/60 mt-3">Secure payment by Stripe. Pickup only.</p>
+        <p className="text-xs text-black/60 mt-3">Secure payment by Stripe.</p>
       </div>
     </div>
   );
