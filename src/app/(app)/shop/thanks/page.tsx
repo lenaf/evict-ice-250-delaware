@@ -50,7 +50,7 @@ export default async function ShopThanksPage({
 
   return (
     <main className="flex-1">
-      <Section variant="yellow" hero>
+      <Section variant="blue" hero>
         <h1 className="uppercase tracking-tight font-black text-5xl md:text-7xl leading-[0.9] mb-4">
           {order ? "Thank you!" : "Order not found"}
         </h1>

@@ -20,9 +20,9 @@ export default async function ShopPage({
 
   return (
     <main className="flex-1">
-      <Section variant="yellow" hero>
+      <Section variant="blue" hero>
         {canceled === "1" && (
-          <div className="border-2 border-black bg-white p-3 mb-5 font-bold">
+          <div className="border-2 border-black bg-white text-black p-3 mb-5 font-bold">
             Checkout canceled. No charge was made.
           </div>
         )}

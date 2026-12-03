@@ -42,6 +42,9 @@ const devOrigins =
     ? []
     : Array.from({ length: 11 }, (_, i) => `http://localhost:${3000 + i}`);
 
+// Vercel preview deploys serve the admin from their own *.vercel.app hosts.
+const isPreview = process.env.VERCEL_ENV === "preview";
+
 const allowList = [
   ...devOrigins,
   "https://www.evictice250delaware.com",
@@ -50,6 +53,7 @@ const allowList = [
   process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : "",
+  ...(isPreview ? [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL].map((h) => (h ? `https://${h}` : "")) : []),
 ].filter(Boolean);
 
 // Persist Media uploads in Supabase Storage (S3-compatible) when configured;
@@ -132,7 +136,8 @@ export default buildConfig({
       afterNavLinks: ["/payload/admin/EventsNavLink#EventsNavLink"],
     },
   },
-  serverURL: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+  // Previews use relative URLs so admin saves and uploads stay on the preview host.
+  serverURL: isPreview ? undefined : process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
   cors: allowList,
   csrf: allowList,
   collections: [Pages, People, Entities, Relationships, Sponsors, Press, PressReleases, GroundPhotos, Statements, Letters, LetterSignatures, Products, AuditLog, Users, Media],
