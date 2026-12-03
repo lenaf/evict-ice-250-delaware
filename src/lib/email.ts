@@ -143,3 +143,41 @@ export async function sendCancellationNotice(
     `,
   });
 }
+
+const escapeHtml = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+export async function sendPendingSignatureEmail(
+  to: string[],
+  signer: { name: string; title: string; organization?: string; email: string },
+  letterName: string,
+  reviewUrl: string,
+) {
+  const rows = [
+    ["Name", signer.name],
+    ["Title or role", signer.title],
+    ["Organization", signer.organization || "—"],
+    ["Email", signer.email],
+  ]
+    .map(([k, v]) => `<p style="margin: 0 0 4px;"><span style="color: #555;">${k}:</span> <strong>${escapeHtml(v)}</strong></p>`)
+    .join("");
+
+  const { error } = await getResend().emails.send({
+    from: getFromEmail(),
+    replyTo: signer.email,
+    to,
+    subject: `New signature to review: ${signer.name} (${letterName})`,
+    html: `
+      <div style="font-family: system-ui, sans-serif; max-width: 500px;">
+        <h2 style="color: #1E3A8A;">New signature on the ${escapeHtml(letterName)} letter</h2>
+        <div style="background: #F8FAFC; padding: 16px; border-left: 4px solid #FFD600; margin: 16px 0;">${rows}</div>
+        <p>It won't appear on the site until it's approved.</p>
+        <p>
+          <a href="${reviewUrl}" style="display: inline-block; background: #DC2626; color: white; padding: 10px 20px; text-decoration: none; font-weight: bold;">Review signature</a>
+        </p>
+        <p style="font-size: 13px; color: #888; margin-top: 24px;">Reply to this email to reach the signer.</p>
+      </div>
+    `,
+  });
+  if (error) throw new Error(error.message);
+}

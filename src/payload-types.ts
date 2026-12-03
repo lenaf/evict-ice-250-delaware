@@ -688,6 +688,15 @@ export interface Letter {
    */
   titleExamples?: string | null;
   /**
+   * Who gets an email to review each new website signature on this letter.
+   */
+  alertEmails?:
+    | {
+        email: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
    * The letter text. Use the bullet list button for bullets.
    */
   body: {
@@ -1158,6 +1167,12 @@ export interface LettersSelect<T extends boolean = true> {
   title?: T;
   byline?: T;
   titleExamples?: T;
+  alertEmails?:
+    | T
+    | {
+        email?: T;
+        id?: T;
+      };
   body?: T;
   updatedAt?: T;
   createdAt?: T;

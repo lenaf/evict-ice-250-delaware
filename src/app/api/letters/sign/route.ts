@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 import { getPayload } from "@/lib/payload";
+import { getSiteUrl } from "@/lib/calendar";
+import { sendPendingSignatureEmail } from "@/lib/email";
+import { getReviewTokenFromId } from "@/lib/letterReview";
 
 const MAX = 200;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -32,7 +35,8 @@ export async function POST(request: Request) {
   try {
     const payload = await getPayload();
     const found = await payload.find({ collection: "letters", where: { slug: { equals: slug } }, limit: 1, depth: 0 });
-    const letter = found.docs[0]?.id;
+    const letterDoc = found.docs[0];
+    const letter = letterDoc?.id;
     if (!letter) return NextResponse.json({ error: "Letter not found." }, { status: 404 });
 
     // Same name + title on the same letter counts as already signed.
@@ -44,7 +48,7 @@ export async function POST(request: Request) {
     });
     if (existing.docs.length) return NextResponse.json({ ok: true, already: true });
 
-    await payload.create({
+    const signature = await payload.create({
       collection: "letter-signatures",
       data: {
         letter,
@@ -58,6 +62,17 @@ export async function POST(request: Request) {
       },
       overrideAccess: true,
     });
+
+    // The signature is saved either way; a failed alert only gets logged.
+    const alertTo = (letterDoc.alertEmails ?? []).map((a) => a.email);
+    if (alertTo.length) {
+      try {
+        const reviewUrl = `${getSiteUrl()}/letters/review/${signature.id}?token=${getReviewTokenFromId(signature.id)}`;
+        await sendPendingSignatureEmail(alertTo, { name, title, organization, email }, letterDoc.name, reviewUrl);
+      } catch (err) {
+        console.error("[letters/sign] alert email failed:", err);
+      }
+    }
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("[letters/sign] failed:", err);

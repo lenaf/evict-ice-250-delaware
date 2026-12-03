@@ -47,6 +47,14 @@ export const Letters: CollectionConfig = {
       admin: { description: "Placeholder in the sign form's Title box, e.g. Pastor, Rabbi, Imam." },
     },
     {
+      name: "alertEmails",
+      label: "Signature alert emails",
+      type: "array",
+      labels: { singular: "Email", plural: "Emails" },
+      admin: { description: "Who gets an email to review each new website signature on this letter." },
+      fields: [{ name: "email", type: "email", required: true }],
+    },
+    {
       name: "body",
       type: "richText",
       required: true,
