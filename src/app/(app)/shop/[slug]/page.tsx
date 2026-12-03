@@ -6,6 +6,7 @@ import { getShopProducts } from "@/lib/payload";
 import { formatPriceRange } from "@/lib/shop";
 import { ProductPhotos } from "../ProductPhotos";
 import { ProductBuy } from "./ProductBuy";
+import { CartLink } from "../CartLink";
 
 export const revalidate = 300;
 
@@ -33,9 +34,12 @@ export default async function ProductPage({ params }: { params: Params }) {
   return (
     <main className="flex-1">
       <Section variant="blue" hero>
-        <Link href="/shop" className="inline-block mb-4 font-bold text-[#FFD600] underline underline-offset-2 hover:text-white transition">
-          &larr; Shop
-        </Link>
+        <div className="flex items-start justify-between gap-4 mb-4">
+          <Link href="/shop" className="inline-block font-bold text-[#FFD600] underline underline-offset-2 hover:text-white transition">
+            &larr; Shop
+          </Link>
+          <CartLink />
+        </div>
         <h1 className="uppercase tracking-tight font-black text-5xl md:text-7xl leading-[0.9]">{product.name}</h1>
       </Section>
       <Section variant="white" innerClassName="grid md:grid-cols-2 gap-8 items-start">

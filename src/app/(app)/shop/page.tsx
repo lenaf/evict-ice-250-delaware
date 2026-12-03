@@ -4,6 +4,7 @@ import { getShopProducts } from "@/lib/payload";
 import Image from "next/image";
 import Link from "next/link";
 import { formatPriceRange, isSoldOut, productPath } from "@/lib/shop";
+import { CartLink } from "./CartLink";
 
 const title = "Shop";
 const description = "Holiday cards and more from the campaign to evict ICE from 250 Delaware in Buffalo.";
@@ -28,9 +29,10 @@ export default async function ShopPage({
             Checkout canceled. No charge was made.
           </div>
         )}
-        <h1 className="uppercase tracking-tight font-black text-6xl md:text-8xl leading-[0.9]">
-          Shop
-        </h1>
+        <div className="flex items-end justify-between gap-4">
+          <h1 className="uppercase tracking-tight font-black text-6xl md:text-8xl leading-[0.9]">Shop</h1>
+          <CartLink />
+        </div>
       </Section>
       <Section variant="white">
         {products.length ? (

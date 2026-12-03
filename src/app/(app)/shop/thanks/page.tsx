@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Section } from "@/components/Section";
 import { recordOrder } from "@/lib/orders";
 import { PICKUP_NOTE } from "@/lib/shop";
+import { ClearCart } from "../ClearCart";
 
 export const metadata: Metadata = { title: "Thank you", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -32,6 +33,7 @@ export default async function ShopThanksPage({
         </h1>
         {order ? (
           <>
+            <ClearCart />
             <ul className="font-bold text-lg mb-3">
               {order.items.map((i) => (
                 <li key={i.name}>

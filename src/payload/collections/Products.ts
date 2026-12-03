@@ -11,6 +11,7 @@ export const Products: CollectionConfig = {
     beforeValidate: [
       ({ data }) => {
         if (data && !data.slug && data.name) data.slug = slugify(data.name);
+        if (data?.slug === "cart" || data?.slug === "thanks") data.slug = `${data.slug}-item`; // reserved /shop paths
         return data;
       },
     ],
