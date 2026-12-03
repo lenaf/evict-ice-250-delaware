@@ -12,6 +12,7 @@ import type {
   Jurisdiction,
 } from "@/types/affiliation";
 import type { HeroPerson } from "@/components/WealthHero";
+import type { ShopProduct } from "@/lib/shop";
 
 let cachedPayload: Payload | null = null;
 
@@ -370,6 +371,35 @@ export async function getStatements(): Promise<StatementItem[] | null> {
     return null;
   }
 }
+
+// ---- Shop ------------------------------------------------------------------
+
+// Active products in their CMS drag order; [] on any failure.
+export const getShopProducts = async (): Promise<ShopProduct[]> => {
+  try {
+    const payload = await getPayload();
+    const res = await payload.find({
+      collection: "products",
+      where: { active: { equals: true } },
+      limit: 100,
+      depth: 1,
+    });
+    return res.docs.map((doc) => {
+      const d = doc as unknown as Record<string, unknown>;
+      return {
+        id: String(d.id),
+        name: (d.name as string) ?? "",
+        description: (d.description as string) ?? "",
+        price: Number(d.price) || 0,
+        image: mediaUrl(d.image),
+        imageAlt: mediaAlt(d.image),
+      };
+    });
+  } catch (err) {
+    console.error("[shop] getShopProducts() failed:", err);
+    return [];
+  }
+};
 
 // Load a facts page plus the family data any of its blocks reference.
 export async function loadFactsPage(slug: string) {

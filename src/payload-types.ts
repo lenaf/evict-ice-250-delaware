@@ -78,6 +78,7 @@ export interface Config {
     statements: Statement;
     letters: Letter;
     'letter-signatures': LetterSignature;
+    products: Product;
     auditLog: AuditLog;
     users: User;
     media: Media;
@@ -99,6 +100,7 @@ export interface Config {
     statements: StatementsSelect<false> | StatementsSelect<true>;
     letters: LettersSelect<false> | LettersSelect<true>;
     'letter-signatures': LetterSignaturesSelect<false> | LetterSignaturesSelect<true>;
+    products: ProductsSelect<false> | ProductsSelect<true>;
     auditLog: AuditLogSelect<false> | AuditLogSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -765,6 +767,29 @@ export interface LetterSignature {
   createdAt: string;
 }
 /**
+ * Items for sale on /shop. Only active products show. Drag rows to reorder.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "products".
+ */
+export interface Product {
+  id: number;
+  _order?: string | null;
+  name: string;
+  description?: string | null;
+  /**
+   * In dollars, e.g. 5 or 12.50.
+   */
+  price: number;
+  /**
+   * Show on /shop.
+   */
+  active?: boolean | null;
+  image?: (number | null) | Media;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Who added, edited, or deleted events and CMS content. Newest first. Read-only.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -882,6 +907,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'letter-signatures';
         value: number | LetterSignature;
+      } | null)
+    | ({
+        relationTo: 'products';
+        value: number | Product;
       } | null)
     | ({
         relationTo: 'auditLog';
@@ -1193,6 +1222,20 @@ export interface LetterSignaturesSelect<T extends boolean = true> {
   status?: T;
   outreachLead?: T;
   hidden?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "products_select".
+ */
+export interface ProductsSelect<T extends boolean = true> {
+  _order?: T;
+  name?: T;
+  description?: T;
+  price?: T;
+  active?: T;
+  image?: T;
   updatedAt?: T;
   createdAt?: T;
 }

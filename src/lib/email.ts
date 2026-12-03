@@ -181,3 +181,54 @@ export async function sendPendingSignatureEmail(
   });
   if (error) throw new Error(error.message);
 }
+
+export interface OrderEmail {
+  email: string;
+  name: string;
+  phone: string;
+  total: string;
+  items: { name: string; qty: number }[];
+}
+
+const orderRows = (order: OrderEmail) =>
+  order.items.map((i) => `<p style="margin: 0 0 4px;"><strong>${i.qty} × ${escapeHtml(i.name)}</strong></p>`).join("") +
+  `<p style="margin: 8px 0 0; color: #555;">Total: <strong>${order.total}</strong></p>`;
+
+// Receipt to the buyer plus an order alert to the campaign inbox.
+export async function sendOrderEmails(order: OrderEmail, pickupNote: string) {
+  const buyer = await getResend().emails.send({
+    from: getFromEmail(),
+    replyTo: REPLY_TO,
+    to: order.email,
+    subject: "Your Evict ICE card order",
+    html: `
+      <div style="font-family: system-ui, sans-serif; max-width: 500px;">
+        <h2 style="color: #1E3A8A;">Thanks for your order${order.name ? `, ${escapeHtml(order.name)}` : ""}!</h2>
+        <div style="background: #F8FAFC; padding: 16px; border-left: 4px solid #FFD600; margin: 16px 0;">${orderRows(order)}</div>
+        <p>${escapeHtml(pickupNote)}</p>
+        <p style="font-size: 13px; color: #888; margin-top: 24px;">Questions? Reply to this email.</p>
+      </div>
+    `,
+  });
+  if (buyer.error) throw new Error(buyer.error.message);
+
+  const alert = await getResend().emails.send({
+    from: getFromEmail(),
+    replyTo: order.email,
+    to: REPLY_TO,
+    subject: `New card order: ${order.name || order.email} (${order.total})`,
+    html: `
+      <div style="font-family: system-ui, sans-serif; max-width: 500px;">
+        <h2 style="color: #1E3A8A;">New card order for pickup</h2>
+        <div style="background: #F8FAFC; padding: 16px; border-left: 4px solid #FFD600; margin: 16px 0;">
+          <p style="margin: 0 0 4px;"><span style="color: #555;">Name:</span> <strong>${escapeHtml(order.name || "—")}</strong></p>
+          <p style="margin: 0 0 4px;"><span style="color: #555;">Email:</span> <strong>${escapeHtml(order.email)}</strong></p>
+          <p style="margin: 0 0 12px;"><span style="color: #555;">Phone:</span> <strong>${escapeHtml(order.phone || "—")}</strong></p>
+          ${orderRows(order)}
+        </div>
+        <p style="font-size: 13px; color: #888; margin-top: 24px;">Reply to this email to reach the buyer about pickup.</p>
+      </div>
+    `,
+  });
+  if (alert.error) throw new Error(alert.error.message);
+}

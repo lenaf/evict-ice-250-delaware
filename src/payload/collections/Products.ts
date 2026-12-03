@@ -1,0 +1,48 @@
+import type { CollectionConfig } from "payload";
+import { revalidateShop } from "../revalidate";
+import { auditChange, auditDelete } from "../audit";
+
+// Items for sale on /shop. Drag rows to set the display order.
+export const Products: CollectionConfig = {
+  slug: "products" as const,
+  orderable: true,
+  hooks: {
+    afterChange: [() => revalidateShop(), auditChange("Product")],
+    afterDelete: [() => revalidateShop(), auditDelete("Product")],
+  },
+  admin: {
+    useAsTitle: "name",
+    group: "Shop",
+    defaultColumns: ["name", "price", "image", "active"],
+    description: "Items for sale on /shop. Only active products show. Drag rows to reorder.",
+  },
+  access: {
+    read: () => true,
+    create: ({ req: { user } }) => !!user,
+    update: ({ req: { user } }) => !!user,
+    delete: ({ req: { user } }) => !!user,
+  },
+  fields: [
+    { name: "name", type: "text", required: true },
+    { name: "description", type: "textarea" },
+    {
+      type: "row",
+      fields: [
+        {
+          name: "price",
+          type: "number",
+          required: true,
+          min: 1,
+          admin: { description: "In dollars, e.g. 5 or 12.50.", step: 0.01, width: "50%" },
+        },
+        {
+          name: "active",
+          type: "checkbox",
+          defaultValue: true,
+          admin: { description: "Show on /shop.", width: "50%" },
+        },
+      ],
+    },
+    { name: "image", type: "upload", relationTo: "media" },
+  ],
+};
