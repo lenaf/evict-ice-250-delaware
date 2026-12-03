@@ -391,12 +391,19 @@ export const getShopProducts = async (): Promise<ShopProduct[]> => {
         slug: (d.slug as string) ?? "",
         name: (d.name as string) ?? "",
         description: (d.description as string) ?? "",
-        price: Number(d.price) || 0,
+        options: (((d.options as Array<{ id?: string; label?: string; price?: number }>) ?? []).length
+          ? (d.options as Array<{ id?: string; label?: string; price?: number }>).map((o) => ({
+              id: String(o.id ?? ""),
+              label: o.label ?? "",
+              price: Number(o.price) || 0,
+            }))
+          : [{ id: "", label: "", price: Number(d.price) || 0 }]
+        ).filter((o) => o.price > 0),
         photos: [d.image, ...((d.morePhotos as unknown[]) ?? [])]
           .map((m) => ({ src: mediaUrl(m), alt: mediaAlt(m) }))
           .filter((ph) => ph.src),
       };
-    });
+    }).filter((p) => p.options.length);
   } catch (err) {
     console.error("[shop] getShopProducts() failed:", err);
     return [];

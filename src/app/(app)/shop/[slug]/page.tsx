@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Section } from "@/components/Section";
 import { getShopProducts } from "@/lib/payload";
-import { formatPrice } from "@/lib/shop";
+import { formatPriceRange } from "@/lib/shop";
 import { ProductPhotos } from "../ProductPhotos";
 import { ProductBuy } from "./ProductBuy";
 
@@ -17,7 +17,7 @@ const getProduct = async (slug: string) =>
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const product = await getProduct((await params).slug);
   if (!product) return { title: "Shop" };
-  const description = product.description || `${product.name}, ${formatPrice(product.price)}`;
+  const description = product.description || `${product.name}, ${formatPriceRange(product.options)}`;
   const image = product.photos[0]?.src;
   return {
     title: product.name,

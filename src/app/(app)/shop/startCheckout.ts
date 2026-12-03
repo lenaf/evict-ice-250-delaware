@@ -1,5 +1,5 @@
 // Creates a Stripe Checkout session and sends the browser there; throws a user-facing message on failure.
-export const startCheckout = async (items: { id: string; qty: number }[]) => {
+export const startCheckout = async (items: { id: string; optionId?: string; qty: number }[]) => {
   const res = await fetch("/api/shop/checkout", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

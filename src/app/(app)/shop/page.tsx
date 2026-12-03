@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Section } from "@/components/Section";
 import { getShopProducts } from "@/lib/payload";
-import { ShopCart } from "./ShopCart";
+import Image from "next/image";
+import Link from "next/link";
+import { formatPriceRange, productPath } from "@/lib/shop";
 
 const title = "Shop";
 const description = "Holiday cards and more from the campaign to evict ICE from 250 Delaware in Buffalo.";
@@ -32,7 +34,24 @@ export default async function ShopPage({
       </Section>
       <Section variant="white">
         {products.length ? (
-          <ShopCart products={products} />
+          <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {products.map((p) => (
+              <li key={p.id}>
+                <Link href={productPath(p)} className="group h-full border-2 border-black bg-white hover:border-[#DC2626] transition flex flex-col">
+                  <div className="relative aspect-square border-b-2 border-black bg-[#FFD600]">
+                    {p.photos[0] && (
+                      <Image src={p.photos[0].src} alt={p.photos[0].alt || p.name} fill sizes="(min-width: 1024px) 352px, (min-width: 640px) 45vw, 90vw" className="object-cover" />
+                    )}
+                  </div>
+                  <div className="p-4 flex flex-col gap-1 flex-1">
+                    <h2 className="font-black uppercase text-xl leading-tight group-hover:text-[#DC2626] transition">{p.name}</h2>
+                    {p.options.length > 1 && <p className="text-sm">{p.options.map((o) => o.label).join(" · ")}</p>}
+                    <span className="mt-auto pt-2 font-black text-2xl text-[#DC2626]">{formatPriceRange(p.options)}</span>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
         ) : (
           <p className="font-bold text-lg">No cards for sale right now. Check back soon.</p>
         )}

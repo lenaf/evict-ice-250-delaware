@@ -10,15 +10,17 @@ interface ProductBuyProps {
 }
 
 export const ProductBuy: React.FC<ProductBuyProps> = ({ product }) => {
+  const [optionId, setOptionId] = useState(product.options[0].id);
   const [qty, setQty] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const option = product.options.find((o) => o.id === optionId) ?? product.options[0];
 
   const buy = async () => {
     setLoading(true);
     setError("");
     try {
-      await startCheckout([{ id: product.id, qty }]);
+      await startCheckout([{ id: product.id, optionId: option.id, qty }]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not start checkout.");
       setLoading(false);
@@ -27,8 +29,26 @@ export const ProductBuy: React.FC<ProductBuyProps> = ({ product }) => {
 
   return (
     <div className="border-2 border-black p-5">
+      {product.options.length > 1 && (
+        <fieldset className="mb-5">
+          <legend className="font-black uppercase text-sm tracking-wider mb-2">Pack size</legend>
+          <div className="flex flex-wrap gap-2">
+            {product.options.map((o) => (
+              <label
+                key={o.id}
+                className={`border-2 px-4 py-2 cursor-pointer font-bold transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[#DC2626] ${
+                  o.id === option.id ? "border-[#DC2626] bg-[#DC2626] text-white" : "border-black hover:border-[#DC2626]"
+                }`}
+              >
+                <input type="radio" name="pack" value={o.id} checked={o.id === option.id} onChange={() => setOptionId(o.id)} className="sr-only" />
+                {o.label} · {formatPrice(o.price)}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
       <div className="flex items-center justify-between gap-3 mb-4">
-        <span className="font-black text-3xl text-[#DC2626]">{formatPrice(product.price * Math.max(qty, 1))}</span>
+        <span className="font-black text-3xl text-[#DC2626]">{formatPrice(option.price * Math.max(qty, 1))}</span>
         <QtyStepper name={product.name} value={qty} onChange={setQty} />
       </div>
       <button type="button" onClick={buy} disabled={qty === 0 || loading} className={checkoutBtn}>

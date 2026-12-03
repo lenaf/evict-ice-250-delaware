@@ -5,32 +5,41 @@ import { MAX_QTY, PICKUP_NOTE } from "@/lib/shop";
 
 export const dynamic = "force-dynamic";
 
+interface CartItem {
+  id: string;
+  optionId?: string;
+  qty: number;
+}
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const wanted = new Map<string, number>();
-    for (const item of Array.isArray(body?.items) ? body.items : []) {
-      const qty = Math.floor(Number(item?.qty));
-      if (typeof item?.id === "string" && qty > 0) wanted.set(item.id, Math.min(qty, MAX_QTY));
-    }
+    const items: CartItem[] = Array.isArray(body?.items) ? body.items : [];
 
     // Prices come from the CMS, never from the client.
-    const products = (await getShopProducts()).filter((p) => wanted.has(p.id) && p.price > 0);
-    if (!products.length) {
-      return NextResponse.json({ error: "Pick at least one card." }, { status: 400 });
+    const products = await getShopProducts();
+    const lines = items.flatMap((item) => {
+      const qty = Math.min(Math.floor(Number(item?.qty)), MAX_QTY);
+      const product = products.find((p) => p.id === item?.id);
+      const option = product?.options.find((o) => o.id === (item?.optionId ?? ""));
+      if (!product || !option || !(qty > 0)) return [];
+      return [{ product, option, qty }];
+    });
+    if (!lines.length) {
+      return NextResponse.json({ error: "Pick at least one item." }, { status: 400 });
     }
 
     const site = new URL(request.url).origin;
     const session = await getStripe().checkout.sessions.create({
       mode: "payment",
-      line_items: products.map((p) => ({
-        quantity: wanted.get(p.id),
+      line_items: lines.map(({ product, option, qty }) => ({
+        quantity: qty,
         price_data: {
           currency: "usd",
-          unit_amount: Math.round(p.price * 100),
+          unit_amount: Math.round(option.price * 100),
           product_data: {
-            name: p.name,
-            images: p.photos.map((ph) => ph.src).filter((src) => src.startsWith("https://")).slice(0, 8),
+            name: option.label ? `${product.name} (${option.label})` : product.name,
+            images: product.photos.map((ph) => ph.src).filter((src) => src.startsWith("https://")).slice(0, 8),
           },
         },
       })),

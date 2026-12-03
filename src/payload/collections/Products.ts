@@ -20,7 +20,7 @@ export const Products: CollectionConfig = {
   admin: {
     useAsTitle: "name",
     group: "Shop",
-    defaultColumns: ["name", "price", "image", "active"],
+    defaultColumns: ["name", "price", "options", "image", "active"],
     description: "Items for sale on /shop. Only active products show. Drag rows to reorder.",
   },
   access: {
@@ -45,15 +45,37 @@ export const Products: CollectionConfig = {
         {
           name: "price",
           type: "number",
-          required: true,
           min: 1,
-          admin: { description: "In dollars, e.g. 5 or 12.50.", step: 0.01, width: "50%" },
+          validate: (value: number | null | undefined, { siblingData }: { siblingData: { options?: unknown[] } }) =>
+            value || siblingData?.options?.length ? true : "Add a price or pack sizes.",
+          admin: {
+            condition: (data) => !data?.options?.length,
+            description: "In dollars, e.g. 5 or 12.50. Hidden once pack sizes are added.",
+            step: 0.01,
+            width: "50%",
+          },
         },
         {
           name: "active",
           type: "checkbox",
           defaultValue: true,
           admin: { description: "Show on /shop.", width: "50%" },
+        },
+      ],
+    },
+    {
+      name: "options",
+      type: "array",
+      label: "Pack sizes",
+      labels: { singular: "Pack size", plural: "Pack sizes" },
+      admin: { description: "Optional. Buyers pick one, e.g. Single $5, 5-Pack $20. Drag to reorder." },
+      fields: [
+        {
+          type: "row",
+          fields: [
+            { name: "label", type: "text", required: true, admin: { width: "50%" } },
+            { name: "price", type: "number", required: true, min: 1, admin: { description: "In dollars.", step: 0.01, width: "50%" } },
+          ],
         },
       ],
     },

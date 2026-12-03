@@ -782,13 +782,26 @@ export interface Product {
   slug?: string | null;
   description?: string | null;
   /**
-   * In dollars, e.g. 5 or 12.50.
+   * In dollars, e.g. 5 or 12.50. Hidden once pack sizes are added.
    */
-  price: number;
+  price?: number | null;
   /**
    * Show on /shop.
    */
   active?: boolean | null;
+  /**
+   * Optional. Buyers pick one, e.g. Single $5, 5-Pack $20. Drag to reorder.
+   */
+  options?:
+    | {
+        label: string;
+        /**
+         * In dollars.
+         */
+        price: number;
+        id?: string | null;
+      }[]
+    | null;
   image?: (number | null) | Media;
   /**
    * Shown as thumbnails under the main photo. Drag to reorder.
@@ -1244,6 +1257,13 @@ export interface ProductsSelect<T extends boolean = true> {
   description?: T;
   price?: T;
   active?: T;
+  options?:
+    | T
+    | {
+        label?: T;
+        price?: T;
+        id?: T;
+      };
   image?: T;
   morePhotos?: T;
   updatedAt?: T;

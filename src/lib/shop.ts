@@ -6,8 +6,14 @@ export interface ShopProduct {
   slug: string;
   name: string;
   description: string;
-  price: number; // dollars
+  options: ShopOption[]; // one entry with an empty label when the product has no pack sizes
   photos: ShopPhoto[]; // main photo first
+}
+
+export interface ShopOption {
+  id: string;
+  label: string;
+  price: number; // dollars
 }
 
 export interface ShopPhoto {
@@ -19,3 +25,10 @@ export const productPath = (p: Pick<ShopProduct, "id" | "slug">) => `/shop/${p.s
 
 export const formatPrice = (dollars: number) =>
   dollars.toLocaleString("en-US", { style: "currency", currency: "USD" });
+
+// "$5.00", or "From $5.00" when pack sizes have different prices.
+export const formatPriceRange = (options: ShopOption[]) => {
+  const prices = options.map((o) => o.price);
+  const min = Math.min(...prices);
+  return min === Math.max(...prices) ? formatPrice(min) : `From ${formatPrice(min)}`;
+};
