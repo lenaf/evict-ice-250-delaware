@@ -16,11 +16,11 @@ export const ProductPhotos: React.FC<ProductPhotosProps> = ({ className = "borde
 
   return (
     <div className={className}>
-      <div className="relative aspect-[4/3] bg-[#FFD600]">
+      <div className="relative aspect-square bg-[#FFD600]">
         {main && <Image src={main.src} alt={main.alt || name} fill sizes="(min-width: 640px) 384px, 90vw" className="object-cover" />}
       </div>
       {photos.length > 1 && (
-        <div className="flex gap-2 p-2 border-t-2 border-black overflow-x-auto">
+        <div className="relative z-10 flex gap-2 p-2 border-t-2 border-black overflow-x-auto">
           {photos.map((ph, i) => (
             <button
               key={ph.src}

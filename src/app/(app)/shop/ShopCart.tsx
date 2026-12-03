@@ -43,18 +43,21 @@ export const ShopCart: React.FC<ShopCartProps> = ({ products }) => {
         {products.map((p) => {
           const n = qty[p.id] ?? 0;
           return (
-            <li key={p.id} className="border-2 border-black bg-white hover:border-[#DC2626] transition flex flex-col">
+            <li key={p.id} className="relative border-2 border-black bg-white hover:border-[#DC2626] transition flex flex-col">
               <ProductPhotos name={p.name} photos={p.photos} />
               <div className="p-4 flex flex-col gap-2 flex-1">
                 <h2 className="font-black uppercase text-xl leading-tight">
-                  <Link href={productPath(p)} className="hover:text-[#DC2626] transition">
+                  {/* Stretched link: the whole card opens the product page; the stepper and thumbnails sit above it. */}
+                  <Link href={productPath(p)} className="after:absolute after:inset-0 hover:text-[#DC2626] transition">
                     {p.name}
                   </Link>
                 </h2>
                 {p.description && <p className="text-sm leading-relaxed whitespace-pre-line">{p.description}</p>}
                 <div className="mt-auto pt-2 flex items-center justify-between gap-3">
                   <span className="font-black text-2xl text-[#DC2626]">{formatPrice(p.price)}</span>
-                  <QtyStepper name={p.name} value={n} onChange={(v) => setItem(p.id, v)} />
+                  <div className="relative z-10">
+                    <QtyStepper name={p.name} value={n} onChange={(v) => setItem(p.id, v)} />
+                  </div>
                 </div>
               </div>
             </li>
@@ -65,7 +68,7 @@ export const ShopCart: React.FC<ShopCartProps> = ({ products }) => {
       <div className="border-2 border-black p-5 lg:sticky lg:top-24">
         <p className="font-black uppercase text-lg mb-1">Your order</p>
         <p className="mb-4">
-          {count} {count === 1 ? "card" : "cards"} · <span className="font-black">{formatPrice(total)}</span>
+          {count} {count === 1 ? "item" : "items"} · <span className="font-black">{formatPrice(total)}</span>
         </p>
         <button
           type="button"
