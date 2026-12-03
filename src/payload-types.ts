@@ -776,6 +776,10 @@ export interface Product {
   id: number;
   _order?: string | null;
   name: string;
+  /**
+   * Page URL: /shop/<slug>. Filled from the name if left blank.
+   */
+  slug?: string | null;
   description?: string | null;
   /**
    * In dollars, e.g. 5 or 12.50.
@@ -1236,6 +1240,7 @@ export interface LetterSignaturesSelect<T extends boolean = true> {
 export interface ProductsSelect<T extends boolean = true> {
   _order?: T;
   name?: T;
+  slug?: T;
   description?: T;
   price?: T;
   active?: T;

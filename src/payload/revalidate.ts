@@ -42,8 +42,9 @@ export function revalidateLetters(slug?: string | null) {
 }
 
 // Products changed → revalidate the shop.
-export function revalidateShop() {
+export function revalidateShop(slug?: string | null) {
   safe("/shop");
+  if (slug) safe(`/shop/${slug}`);
 }
 
 // Media changed → revalidate every page, since any of them can render it.

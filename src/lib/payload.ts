@@ -388,6 +388,7 @@ export const getShopProducts = async (): Promise<ShopProduct[]> => {
       const d = doc as unknown as Record<string, unknown>;
       return {
         id: String(d.id),
+        slug: (d.slug as string) ?? "",
         name: (d.name as string) ?? "",
         description: (d.description as string) ?? "",
         price: Number(d.price) || 0,

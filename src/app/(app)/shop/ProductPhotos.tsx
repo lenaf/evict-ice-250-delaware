@@ -5,16 +5,17 @@ import Image from "next/image";
 import type { ShopPhoto } from "@/lib/shop";
 
 interface ProductPhotosProps {
+  className?: string;
   name: string;
   photos: ShopPhoto[];
 }
 
-export const ProductPhotos: React.FC<ProductPhotosProps> = ({ name, photos }) => {
+export const ProductPhotos: React.FC<ProductPhotosProps> = ({ className = "border-b-2 border-black", name, photos }) => {
   const [active, setActive] = useState(0);
   const main = photos[active];
 
   return (
-    <div className="border-b-2 border-black">
+    <div className={className}>
       <div className="relative aspect-[4/3] bg-[#FFD600]">
         {main && <Image src={main.src} alt={main.alt || name} fill sizes="(min-width: 640px) 384px, 90vw" className="object-cover" />}
       </div>

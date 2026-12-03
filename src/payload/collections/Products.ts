@@ -1,14 +1,21 @@
 import type { CollectionConfig } from "payload";
 import { revalidateShop } from "../revalidate";
 import { auditChange, auditDelete } from "../audit";
+import { slugify } from "@/lib/slug";
 
 // Items for sale on /shop. Drag rows to set the display order.
 export const Products: CollectionConfig = {
   slug: "products" as const,
   orderable: true,
   hooks: {
-    afterChange: [() => revalidateShop(), auditChange("Product")],
-    afterDelete: [() => revalidateShop(), auditDelete("Product")],
+    beforeValidate: [
+      ({ data }) => {
+        if (data && !data.slug && data.name) data.slug = slugify(data.name);
+        return data;
+      },
+    ],
+    afterChange: [({ doc }) => revalidateShop(doc.slug), auditChange("Product")],
+    afterDelete: [({ doc }) => revalidateShop(doc.slug), auditDelete("Product")],
   },
   admin: {
     useAsTitle: "name",
@@ -24,6 +31,13 @@ export const Products: CollectionConfig = {
   },
   fields: [
     { name: "name", type: "text", required: true },
+    {
+      name: "slug",
+      type: "text",
+      unique: true,
+      index: true,
+      admin: { description: "Page URL: /shop/<slug>. Filled from the name if left blank.", position: "sidebar" },
+    },
     { name: "description", type: "textarea" },
     {
       type: "row",
