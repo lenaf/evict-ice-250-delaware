@@ -6,7 +6,9 @@ export interface ShopProduct {
   slug: string;
   name: string;
   description: string;
-  options: ShopOption[]; // one entry with an empty label when the product has no pack sizes
+  options: ShopOption[];
+  stock: number | null; // cards left; null when not tracked
+  lowStockAt: number; // one entry with an empty label when the product has no pack sizes
   photos: ShopPhoto[]; // main photo first
 }
 
@@ -14,6 +16,8 @@ export interface ShopOption {
   id: string;
   label: string;
   price: number; // dollars
+  cards: number; // cards taken from stock per pack
+  maxQty: number; // 0 when sold out
 }
 
 export interface ShopPhoto {
@@ -27,6 +31,8 @@ export const formatPrice = (dollars: number) =>
   dollars.toLocaleString("en-US", { style: "currency", currency: "USD" });
 
 // "$5.00", or "From $5.00" when pack sizes have different prices.
+export const isSoldOut = (p: Pick<ShopProduct, "options">) => p.options.every((o) => o.maxQty === 0);
+
 export const formatPriceRange = (options: ShopOption[]) => {
   const prices = options.map((o) => o.price);
   const min = Math.min(...prices);

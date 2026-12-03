@@ -79,6 +79,7 @@ export interface Config {
     letters: Letter;
     'letter-signatures': LetterSignature;
     products: Product;
+    orders: Order;
     auditLog: AuditLog;
     users: User;
     media: Media;
@@ -101,6 +102,7 @@ export interface Config {
     letters: LettersSelect<false> | LettersSelect<true>;
     'letter-signatures': LetterSignaturesSelect<false> | LetterSignaturesSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
+    orders: OrdersSelect<false> | OrdersSelect<true>;
     auditLog: AuditLogSelect<false> | AuditLogSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -799,14 +801,63 @@ export interface Product {
          * In dollars.
          */
         price: number;
+        /**
+         * Cards in this pack, taken from stock.
+         */
+        cards: number;
         id?: string | null;
       }[]
     | null;
+  /**
+   * Goes down with each paid order. Leave blank to not track.
+   */
+  stock?: number | null;
+  /**
+   * Order emails flag it when stock is at or below this.
+   */
+  lowStockAt?: number | null;
   image?: (number | null) | Media;
   /**
    * Shown as thumbnails under the main photo. Drag to reorder.
    */
   morePhotos?: (number | Media)[] | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Paid orders from /shop, newest first. Set the status when an order is picked up.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders".
+ */
+export interface Order {
+  id: number;
+  name?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  status: 'paid' | 'pickedUp' | 'refunded';
+  summary?: string | null;
+  items?:
+    | {
+        product?: (number | null) | Product;
+        label?: string | null;
+        qty?: number | null;
+        /**
+         * Cards taken from stock.
+         */
+        cards?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * In dollars.
+   */
+  total?: number | null;
+  /**
+   * Pickup time, place, anything else.
+   */
+  notes?: string | null;
+  stripeSessionId?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -932,6 +983,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'products';
         value: number | Product;
+      } | null)
+    | ({
+        relationTo: 'orders';
+        value: number | Order;
       } | null)
     | ({
         relationTo: 'auditLog';
@@ -1262,10 +1317,38 @@ export interface ProductsSelect<T extends boolean = true> {
     | {
         label?: T;
         price?: T;
+        cards?: T;
         id?: T;
       };
+  stock?: T;
+  lowStockAt?: T;
   image?: T;
   morePhotos?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders_select".
+ */
+export interface OrdersSelect<T extends boolean = true> {
+  name?: T;
+  email?: T;
+  phone?: T;
+  status?: T;
+  summary?: T;
+  items?:
+    | T
+    | {
+        product?: T;
+        label?: T;
+        qty?: T;
+        cards?: T;
+        id?: T;
+      };
+  total?: T;
+  notes?: T;
+  stripeSessionId?: T;
   updatedAt?: T;
   createdAt?: T;
 }

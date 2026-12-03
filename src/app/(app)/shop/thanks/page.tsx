@@ -1,39 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Section } from "@/components/Section";
-import { getStripe } from "@/lib/stripe";
-import { sendOrderEmails } from "@/lib/email";
-import { formatPrice, PICKUP_NOTE } from "@/lib/shop";
+import { recordOrder } from "@/lib/orders";
+import { PICKUP_NOTE } from "@/lib/shop";
 
 export const metadata: Metadata = { title: "Thank you", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-// Confirms the Stripe session and sends the receipt + order alert once
-// (flagged in the session's metadata so a reload doesn't resend).
 const confirmOrder = async (sessionId: string) => {
   try {
-    const stripe = getStripe();
-    const session = await stripe.checkout.sessions.retrieve(sessionId);
-    if (session.payment_status !== "paid") return null;
-    const items = (await stripe.checkout.sessions.listLineItems(sessionId)).data.map((li) => ({
-      name: li.description ?? "",
-      qty: li.quantity ?? 1,
-    }));
-    const email = session.customer_details?.email ?? "";
-    if (email && session.metadata?.emailed !== "1") {
-      await stripe.checkout.sessions.update(sessionId, { metadata: { emailed: "1" } });
-      await sendOrderEmails(
-        {
-          email,
-          items,
-          name: session.customer_details?.name ?? "",
-          phone: session.customer_details?.phone ?? "",
-          total: formatPrice((session.amount_total ?? 0) / 100),
-        },
-        PICKUP_NOTE,
-      );
-    }
-    return { email, items };
+    return await recordOrder(sessionId);
   } catch (err) {
     console.error("[shop] confirmOrder failed:", err);
     return null;

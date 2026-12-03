@@ -183,52 +183,96 @@ export async function sendPendingSignatureEmail(
 }
 
 export interface OrderEmail {
+  adminUrl: string;
   email: string;
+  image: string;
+  items: { name: string; qty: number; total: string }[];
   name: string;
+  orderNumber: string;
   phone: string;
+  stock: { name: string; left: number; low: boolean }[];
   total: string;
-  items: { name: string; qty: number }[];
 }
 
-const orderRows = (order: OrderEmail) =>
-  order.items.map((i) => `<p style="margin: 0 0 4px;"><strong>${i.qty} × ${escapeHtml(i.name)}</strong></p>`).join("") +
-  `<p style="margin: 8px 0 0; color: #555;">Total: <strong>${order.total}</strong></p>`;
+const orderTable = (order: OrderEmail) => `
+  <table style="width: 100%; border-collapse: collapse; margin: 16px 0;">
+    ${order.items
+      .map(
+        (i) => `<tr>
+          <td style="padding: 8px 0; border-bottom: 1px solid #ddd;"><strong>${i.qty} × ${escapeHtml(i.name)}</strong></td>
+          <td style="padding: 8px 0; border-bottom: 1px solid #ddd; text-align: right;">${i.total}</td>
+        </tr>`,
+      )
+      .join("")}
+    <tr>
+      <td style="padding: 8px 0; font-weight: 900;">Total</td>
+      <td style="padding: 8px 0; text-align: right; font-weight: 900;">${order.total}</td>
+    </tr>
+  </table>`;
 
-// Receipt to the buyer plus an order alert to the campaign inbox.
+export const buyerOrderHtml = (order: OrderEmail, pickupNote: string) => `
+      <div style="font-family: system-ui, sans-serif; max-width: 520px; border: 2px solid #000; background: #fff;">
+        <div style="background: #1E3A8A; color: #fff; padding: 20px 24px;">
+          <p style="margin: 0; font-size: 12px; font-weight: 900; letter-spacing: 2px; color: #FFD600;">EVICT ICE 250 DELAWARE</p>
+          <h1 style="margin: 6px 0 0; font-size: 26px; font-weight: 900; text-transform: uppercase;">Thanks${order.name ? `, ${escapeHtml(order.name.split(" ")[0])}` : ""}!</h1>
+        </div>
+        <div style="padding: 20px 24px;">
+          ${order.image ? `<img src="${order.image}" alt="" width="160" style="display: block; border: 2px solid #000; margin-bottom: 8px;" />` : ""}
+          <p style="margin: 0; color: #555;">Order #${order.orderNumber}</p>
+          ${orderTable(order)}
+          <div style="background: #FFD600; border: 2px solid #000; padding: 12px 16px;">
+            <p style="margin: 0; font-weight: 900; text-transform: uppercase; font-size: 13px;">Pickup</p>
+            <p style="margin: 4px 0 0;">${escapeHtml(pickupNote)}</p>
+          </div>
+          <p style="margin: 20px 0 0;">Questions? Reply to this email and it goes straight to the campaign.</p>
+          <p style="margin: 12px 0 0; font-size: 13px; color: #888;">Stripe sends a separate payment receipt.</p>
+        </div>
+      </div>
+    `;
+
+export const alertOrderHtml = (order: OrderEmail) => {
+  const stockRows = order.stock
+    .map(
+      (st) =>
+        `<p style="margin: 0 0 4px;">${escapeHtml(st.name)}: <strong style="color: ${st.low ? "#DC2626" : "#000"};">${st.left} cards left${st.low ? " (low stock)" : ""}</strong></p>`,
+    )
+    .join("");
+  const anyLow = order.stock.some((st) => st.low);
+  return `
+      <div style="font-family: system-ui, sans-serif; max-width: 520px;">
+        <h2 style="color: #1E3A8A;">New order #${order.orderNumber} for pickup</h2>
+        <p style="margin: 0 0 4px;"><span style="color: #555;">Name:</span> <strong>${escapeHtml(order.name || "—")}</strong></p>
+        <p style="margin: 0 0 4px;"><span style="color: #555;">Email:</span> <strong>${escapeHtml(order.email)}</strong></p>
+        <p style="margin: 0 0 4px;"><span style="color: #555;">Phone:</span> <strong>${escapeHtml(order.phone || "—")}</strong></p>
+        ${orderTable(order)}
+        ${stockRows ? `<div style="background: #F8FAFC; padding: 12px 16px; border-left: 4px solid ${anyLow ? "#DC2626" : "#FFD600"}; margin: 16px 0;">${stockRows}</div>` : ""}
+        <p>
+          <a href="${order.adminUrl}" style="display: inline-block; background: #DC2626; color: white; padding: 10px 20px; text-decoration: none; font-weight: bold;">Open order</a>
+        </p>
+        <p style="font-size: 13px; color: #888; margin-top: 24px;">Reply to this email to reach the buyer about pickup.</p>
+      </div>
+    `;
+};
+
+// Order confirmation to the buyer plus an order alert to the campaign inbox.
 export async function sendOrderEmails(order: OrderEmail, pickupNote: string) {
   const buyer = await getResend().emails.send({
     from: getFromEmail(),
     replyTo: REPLY_TO,
     to: order.email,
-    subject: "Your Evict ICE card order",
-    html: `
-      <div style="font-family: system-ui, sans-serif; max-width: 500px;">
-        <h2 style="color: #1E3A8A;">Thanks for your order${order.name ? `, ${escapeHtml(order.name)}` : ""}!</h2>
-        <div style="background: #F8FAFC; padding: 16px; border-left: 4px solid #FFD600; margin: 16px 0;">${orderRows(order)}</div>
-        <p>${escapeHtml(pickupNote)}</p>
-        <p style="font-size: 13px; color: #888; margin-top: 24px;">Questions? Reply to this email.</p>
-      </div>
-    `,
+    subject: `Order #${order.orderNumber} confirmed: Evict ICE holiday cards`,
+    html: buyerOrderHtml(order, pickupNote),
   });
   if (buyer.error) throw new Error(buyer.error.message);
+
+  const anyLow = order.stock.some((st) => st.low);
 
   const alert = await getResend().emails.send({
     from: getFromEmail(),
     replyTo: order.email,
     to: REPLY_TO,
-    subject: `New card order: ${order.name || order.email} (${order.total})`,
-    html: `
-      <div style="font-family: system-ui, sans-serif; max-width: 500px;">
-        <h2 style="color: #1E3A8A;">New card order for pickup</h2>
-        <div style="background: #F8FAFC; padding: 16px; border-left: 4px solid #FFD600; margin: 16px 0;">
-          <p style="margin: 0 0 4px;"><span style="color: #555;">Name:</span> <strong>${escapeHtml(order.name || "—")}</strong></p>
-          <p style="margin: 0 0 4px;"><span style="color: #555;">Email:</span> <strong>${escapeHtml(order.email)}</strong></p>
-          <p style="margin: 0 0 12px;"><span style="color: #555;">Phone:</span> <strong>${escapeHtml(order.phone || "—")}</strong></p>
-          ${orderRows(order)}
-        </div>
-        <p style="font-size: 13px; color: #888; margin-top: 24px;">Reply to this email to reach the buyer about pickup.</p>
-      </div>
-    `,
+    subject: `${anyLow ? "Low stock: " : ""}Order #${order.orderNumber} from ${order.name || order.email} (${order.total})`,
+    html: alertOrderHtml(order),
   });
   if (alert.error) throw new Error(alert.error.message);
 }

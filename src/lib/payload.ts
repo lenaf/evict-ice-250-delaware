@@ -12,7 +12,7 @@ import type {
   Jurisdiction,
 } from "@/types/affiliation";
 import type { HeroPerson } from "@/components/WealthHero";
-import type { ShopProduct } from "@/lib/shop";
+import { MAX_QTY, type ShopProduct } from "@/lib/shop";
 
 let cachedPayload: Payload | null = null;
 
@@ -384,26 +384,37 @@ export const getShopProducts = async (): Promise<ShopProduct[]> => {
       limit: 100,
       depth: 1,
     });
-    return res.docs.map((doc) => {
-      const d = doc as unknown as Record<string, unknown>;
-      return {
-        id: String(d.id),
-        slug: (d.slug as string) ?? "",
-        name: (d.name as string) ?? "",
-        description: (d.description as string) ?? "",
-        options: (((d.options as Array<{ id?: string; label?: string; price?: number }>) ?? []).length
-          ? (d.options as Array<{ id?: string; label?: string; price?: number }>).map((o) => ({
+    return res.docs
+      .map((doc) => {
+        const d = doc as unknown as Record<string, unknown>;
+        const stock = typeof d.stock === "number" ? d.stock : null;
+        const raw = (d.options as Array<{ id?: string; label?: string; price?: number; cards?: number }>) ?? [];
+        const options = (raw.length ? raw : [{ id: "", label: "", price: Number(d.price), cards: 1 }])
+          .map((o) => {
+            const cards = Math.max(1, Number(o.cards) || 1);
+            return {
               id: String(o.id ?? ""),
               label: o.label ?? "",
               price: Number(o.price) || 0,
-            }))
-          : [{ id: "", label: "", price: Number(d.price) || 0 }]
-        ).filter((o) => o.price > 0),
-        photos: [d.image, ...((d.morePhotos as unknown[]) ?? [])]
-          .map((m) => ({ src: mediaUrl(m), alt: mediaAlt(m) }))
-          .filter((ph) => ph.src),
-      };
-    }).filter((p) => p.options.length);
+              cards,
+              maxQty: stock === null ? MAX_QTY : Math.min(MAX_QTY, Math.floor(stock / cards)),
+            };
+          })
+          .filter((o) => o.price > 0);
+        return {
+          id: String(d.id),
+          slug: (d.slug as string) ?? "",
+          name: (d.name as string) ?? "",
+          description: (d.description as string) ?? "",
+          options,
+          stock,
+          lowStockAt: typeof d.lowStockAt === "number" ? d.lowStockAt : 10,
+          photos: [d.image, ...((d.morePhotos as unknown[]) ?? [])]
+            .map((m) => ({ src: mediaUrl(m), alt: mediaAlt(m) }))
+            .filter((ph) => ph.src),
+        };
+      })
+      .filter((p) => p.options.length);
   } catch (err) {
     console.error("[shop] getShopProducts() failed:", err);
     return [];

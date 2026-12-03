@@ -20,7 +20,7 @@ export const Products: CollectionConfig = {
   admin: {
     useAsTitle: "name",
     group: "Shop",
-    defaultColumns: ["name", "price", "options", "image", "active"],
+    defaultColumns: ["name", "options", "stock", "image", "active"],
     description: "Items for sale on /shop. Only active products show. Drag rows to reorder.",
   },
   access: {
@@ -73,9 +73,37 @@ export const Products: CollectionConfig = {
         {
           type: "row",
           fields: [
-            { name: "label", type: "text", required: true, admin: { width: "50%" } },
-            { name: "price", type: "number", required: true, min: 1, admin: { description: "In dollars.", step: 0.01, width: "50%" } },
+            { name: "label", type: "text", required: true, admin: { width: "40%" } },
+            { name: "price", type: "number", required: true, min: 1, admin: { description: "In dollars.", step: 0.01, width: "30%" } },
+            {
+              name: "cards",
+              type: "number",
+              required: true,
+              defaultValue: 1,
+              min: 1,
+              admin: { description: "Cards in this pack, taken from stock.", width: "30%" },
+            },
           ],
+        },
+      ],
+    },
+    {
+      type: "row",
+      fields: [
+        {
+          name: "stock",
+          type: "number",
+          min: 0,
+          label: "Cards in stock",
+          admin: { description: "Goes down with each paid order. Leave blank to not track.", width: "50%" },
+        },
+        {
+          name: "lowStockAt",
+          type: "number",
+          min: 0,
+          defaultValue: 10,
+          label: "Low stock warning at",
+          admin: { description: "Order emails flag it when stock is at or below this.", width: "50%" },
         },
       ],
     },

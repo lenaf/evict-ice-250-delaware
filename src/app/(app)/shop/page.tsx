@@ -3,7 +3,7 @@ import { Section } from "@/components/Section";
 import { getShopProducts } from "@/lib/payload";
 import Image from "next/image";
 import Link from "next/link";
-import { formatPriceRange, productPath } from "@/lib/shop";
+import { formatPriceRange, isSoldOut, productPath } from "@/lib/shop";
 
 const title = "Shop";
 const description = "Holiday cards and more from the campaign to evict ICE from 250 Delaware in Buffalo.";
@@ -46,7 +46,9 @@ export default async function ShopPage({
                   <div className="p-4 flex flex-col gap-1 flex-1">
                     <h2 className="font-black uppercase text-xl leading-tight group-hover:text-[#DC2626] transition">{p.name}</h2>
                     {p.options.length > 1 && <p className="text-sm">{p.options.map((o) => o.label).join(" · ")}</p>}
-                    <span className="mt-auto pt-2 font-black text-2xl text-[#DC2626]">{formatPriceRange(p.options)}</span>
+                    <span className="mt-auto pt-2 font-black text-2xl text-[#DC2626]">
+                      {isSoldOut(p) ? "Sold out" : formatPriceRange(p.options)}
+                    </span>
                   </div>
                 </Link>
               </li>

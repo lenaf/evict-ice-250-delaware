@@ -5,6 +5,12 @@ import { MAX_QTY, PICKUP_NOTE } from "@/lib/shop";
 
 export const dynamic = "force-dynamic";
 
+class SoldOutError extends Error {
+  constructor(name: string, left: number) {
+    super(left ? `Only ${left} left of ${name}. Lower the quantity.` : `${name} is sold out.`);
+  }
+}
+
 interface CartItem {
   id: string;
   optionId?: string;
@@ -23,6 +29,7 @@ export async function POST(request: Request) {
       const product = products.find((p) => p.id === item?.id);
       const option = product?.options.find((o) => o.id === (item?.optionId ?? ""));
       if (!product || !option || !(qty > 0)) return [];
+      if (qty > option.maxQty) throw new SoldOutError(product.name, option.maxQty);
       return [{ product, option, qty }];
     });
     if (!lines.length) {
@@ -39,6 +46,7 @@ export async function POST(request: Request) {
           unit_amount: Math.round(option.price * 100),
           product_data: {
             name: option.label ? `${product.name} (${option.label})` : product.name,
+            metadata: { cards: String(option.cards), label: option.label, productId: product.id },
             images: product.photos.map((ph) => ph.src).filter((src) => src.startsWith("https://")).slice(0, 8),
           },
         },
@@ -51,6 +59,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ url: session.url });
   } catch (err) {
+    if (err instanceof SoldOutError) return NextResponse.json({ error: err.message }, { status: 409 });
     console.error("Shop checkout error:", err);
     return NextResponse.json({ error: "Could not start checkout. Please try again." }, { status: 500 });
   }
