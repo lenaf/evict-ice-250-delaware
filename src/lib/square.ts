@@ -19,11 +19,8 @@ const square = async (path: string, init: { method?: string; body?: unknown } = 
   return data;
 };
 
-let locationId: string | undefined;
-const getLocationId = async (): Promise<string> => {
-  locationId ??= process.env.SQUARE_LOCATION_ID || (await square("/locations")).locations.find((l: any) => l.status === "ACTIVE").id;
-  return locationId!;
-};
+// The "Evict ICE 250 Delaware" location in the Square account.
+const getLocationId = async () => process.env.SQUARE_LOCATION_ID || "LHTMEMXXF4WD4";
 
 const slugify = (s: string) =>
   s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
