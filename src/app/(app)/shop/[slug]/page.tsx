@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Section } from "@/components/Section";
-import { getShopProducts } from "@/lib/payload";
+import { getShopProducts } from "@/lib/square";
 import { formatPriceRange } from "@/lib/shop";
 import { ProductPhotos } from "../ProductPhotos";
 import { ProductBuy } from "./ProductBuy";

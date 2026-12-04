@@ -10,6 +10,7 @@ export const Orders: CollectionConfig = {
     afterDelete: [auditDelete("Order")],
   },
   admin: {
+    hidden: true, // the shop runs on Square now
     useAsTitle: "name",
     group: "Shop",
     defaultColumns: ["name", "summary", "total", "status", "createdAt"],

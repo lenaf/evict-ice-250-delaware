@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
-import { getStripe } from "@/lib/stripe";
-import { getShopProducts } from "@/lib/payload";
-import { MAX_QTY, PICKUP_NOTE } from "@/lib/shop";
+import { createCheckout, getShopProducts } from "@/lib/square";
+import { MAX_QTY } from "@/lib/shop";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +21,7 @@ export async function POST(request: Request) {
     const body = await request.json();
     const items: CartItem[] = Array.isArray(body?.items) ? body.items : [];
 
-    // Prices come from the CMS, never from the client.
+    // Only send items and variations that exist in Square; Square sets the prices.
     const products = await getShopProducts();
     const lines = items.flatMap((item) => {
       const qty = Math.min(Math.floor(Number(item?.qty)), MAX_QTY);
@@ -30,34 +29,14 @@ export async function POST(request: Request) {
       const option = product?.options.find((o) => o.id === (item?.optionId ?? ""));
       if (!product || !option || !(qty > 0)) return [];
       if (qty > option.maxQty) throw new SoldOutError(product.name, option.maxQty);
-      return [{ product, option, qty }];
+      return [{ variationId: option.id, qty }];
     });
     if (!lines.length) {
       return NextResponse.json({ error: "Pick at least one item." }, { status: 400 });
     }
 
-    const site = new URL(request.url).origin;
-    const session = await getStripe().checkout.sessions.create({
-      mode: "payment",
-      line_items: lines.map(({ product, option, qty }) => ({
-        quantity: qty,
-        price_data: {
-          currency: "usd",
-          unit_amount: Math.round(option.price * 100),
-          product_data: {
-            name: option.label ? `${product.name} (${option.label})` : product.name,
-            metadata: { cards: String(option.cards), label: option.label, productId: product.id },
-            images: product.photos.map((ph) => ph.src).filter((src) => src.startsWith("https://")).slice(0, 8),
-          },
-        },
-      })),
-      phone_number_collection: { enabled: true },
-      custom_text: { submit: { message: PICKUP_NOTE } },
-      success_url: `${site}/shop/thanks?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${site}/shop?canceled=1`,
-    });
-
-    return NextResponse.json({ url: session.url });
+    const url = await createCheckout(lines, `${new URL(request.url).origin}/shop/thanks`);
+    return NextResponse.json({ url });
   } catch (err) {
     if (err instanceof SoldOutError) return NextResponse.json({ error: err.message }, { status: 409 });
     console.error("Shop checkout error:", err);

@@ -86,7 +86,7 @@ export const CartView: React.FC<CartViewProps> = ({ products }) => {
           {loading ? "Opening checkout…" : "Checkout"}
         </button>
         {error && <p className="text-[#DC2626] font-bold text-sm mt-3">{error}</p>}
-        <p className="text-xs text-black/60 mt-3">Secure payment by Stripe.</p>
+        <p className="text-xs text-black/60 mt-3">Secure payment by Square.</p>
       </div>
     </div>
   );

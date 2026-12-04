@@ -1,29 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Section } from "@/components/Section";
-import { recordOrder } from "@/lib/orders";
+import { getPaidOrder } from "@/lib/square";
 import { PICKUP_NOTE } from "@/lib/shop";
 import { ClearCart } from "../ClearCart";
 
 export const metadata: Metadata = { title: "Thank you", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-const confirmOrder = async (sessionId: string) => {
-  try {
-    return await recordOrder(sessionId);
-  } catch (err) {
-    console.error("[shop] confirmOrder failed:", err);
-    return null;
-  }
-};
-
 export default async function ShopThanksPage({
   searchParams,
 }: {
-  searchParams: Promise<{ session_id?: string }>;
+  searchParams: Promise<{ orderId?: string }>;
 }) {
-  const { session_id } = await searchParams;
-  const order = session_id ? await confirmOrder(session_id) : null;
+  const { orderId } = await searchParams;
+  const order = orderId ? await getPaidOrder(orderId) : null;
 
   return (
     <main className="flex-1">
@@ -42,7 +33,7 @@ export default async function ShopThanksPage({
               ))}
             </ul>
             <p className="font-bold">
-              {PICKUP_NOTE} A receipt is on its way to {order.email}.
+              {PICKUP_NOTE} {order.email ? `A receipt is on its way to ${order.email}.` : "Square will email your receipt."}
             </p>
           </>
         ) : (

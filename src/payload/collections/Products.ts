@@ -19,6 +19,7 @@ export const Products: CollectionConfig = {
     afterDelete: [({ doc }) => revalidateShop(doc.slug), auditDelete("Product")],
   },
   admin: {
+    hidden: true, // the shop runs on Square now
     useAsTitle: "name",
     group: "Shop",
     defaultColumns: ["name", "options", "stock", "image", "active"],

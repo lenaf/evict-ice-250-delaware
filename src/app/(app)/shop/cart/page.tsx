@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Section } from "@/components/Section";
-import { getShopProducts } from "@/lib/payload";
+import { getShopProducts } from "@/lib/square";
 import { CartView } from "./CartView";
 
 export const metadata: Metadata = { title: "Cart", robots: { index: false } };

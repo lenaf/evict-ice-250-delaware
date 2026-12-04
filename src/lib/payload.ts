@@ -12,7 +12,6 @@ import type {
   Jurisdiction,
 } from "@/types/affiliation";
 import type { HeroPerson } from "@/components/WealthHero";
-import { MAX_QTY, type ShopProduct } from "@/lib/shop";
 
 let cachedPayload: Payload | null = null;
 
@@ -371,55 +370,6 @@ export async function getStatements(): Promise<StatementItem[] | null> {
     return null;
   }
 }
-
-// ---- Shop ------------------------------------------------------------------
-
-// Active products in their CMS drag order; [] on any failure.
-export const getShopProducts = async (): Promise<ShopProduct[]> => {
-  try {
-    const payload = await getPayload();
-    const res = await payload.find({
-      collection: "products",
-      where: { active: { equals: true } },
-      limit: 100,
-      depth: 1,
-    });
-    return res.docs
-      .map((doc) => {
-        const d = doc as unknown as Record<string, unknown>;
-        const stock = typeof d.stock === "number" ? d.stock : null;
-        const raw = (d.options as Array<{ id?: string; label?: string; price?: number; cards?: number }>) ?? [];
-        const options = (raw.length ? raw : [{ id: "", label: "", price: Number(d.price), cards: 1 }])
-          .map((o) => {
-            const cards = Math.max(1, Number(o.cards) || 1);
-            return {
-              id: String(o.id ?? ""),
-              label: o.label ?? "",
-              price: Number(o.price) || 0,
-              cards,
-              maxQty: stock === null ? MAX_QTY : Math.min(MAX_QTY, Math.floor(stock / cards)),
-            };
-          })
-          .filter((o) => o.price > 0);
-        return {
-          id: String(d.id),
-          slug: (d.slug as string) ?? "",
-          name: (d.name as string) ?? "",
-          description: (d.description as string) ?? "",
-          options,
-          stock,
-          lowStockAt: typeof d.lowStockAt === "number" ? d.lowStockAt : 10,
-          photos: [d.image, ...((d.morePhotos as unknown[]) ?? [])]
-            .map((m) => ({ src: mediaUrl(m), alt: mediaAlt(m) }))
-            .filter((ph) => ph.src),
-        };
-      })
-      .filter((p) => p.options.length);
-  } catch (err) {
-    console.error("[shop] getShopProducts() failed:", err);
-    return [];
-  }
-};
 
 // Load a facts page plus the family data any of its blocks reference.
 export async function loadFactsPage(slug: string) {

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Section } from "@/components/Section";
-import { getShopProducts } from "@/lib/payload";
+import { getShopProducts } from "@/lib/square";
 import Image from "next/image";
 import Link from "next/link";
 import { formatPriceRange, isSoldOut, productPath } from "@/lib/shop";

@@ -74,7 +74,7 @@ export const ProductBuy: React.FC<ProductBuyProps> = ({ product }) => {
           </Link>
         </p>
       )}
-      <p className="text-xs text-black/60 mt-3">Secure payment by Stripe.</p>
+      <p className="text-xs text-black/60 mt-3">Secure payment by Square.</p>
     </div>
   );
 };

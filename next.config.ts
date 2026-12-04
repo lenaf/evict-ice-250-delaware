@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       // Supabase Storage public objects (CMS media)
       { protocol: "https", hostname: "*.supabase.co" },
+      // Square item photos (shop)
+      { protocol: "https", hostname: "items-images-production.s3.us-west-2.amazonaws.com" },
     ],
     // Serve one modern format instead of AVIF+WebP, and keep the width ladders
     // tight — the logo wall and headshots render small, so we don't need the
@@ -16,12 +18,6 @@ const nextConfig: NextConfig = {
     deviceSizes: [640, 828, 1200, 1920],
     imageSizes: [64, 128, 256, 384],
     minimumCacheTTL: 2678400, // 31 days
-  },
-  async redirects() {
-    return [
-      { source: "/shop", destination: "https://evict-ice-250-delaware.square.site/", permanent: false },
-      { source: "/shop/:path*", destination: "https://evict-ice-250-delaware.square.site/", permanent: false },
-    ];
   },
   async headers() {
     return [

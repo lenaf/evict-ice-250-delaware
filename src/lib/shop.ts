@@ -6,9 +6,7 @@ export interface ShopProduct {
   slug: string;
   name: string;
   description: string;
-  options: ShopOption[];
-  stock: number | null; // cards left; null when not tracked
-  lowStockAt: number; // one entry with an empty label when the product has no pack sizes
+  options: ShopOption[]; // one entry with an empty label when the item has no variations
   photos: ShopPhoto[]; // main photo first
 }
 
@@ -16,7 +14,6 @@ export interface ShopOption {
   id: string;
   label: string;
   price: number; // dollars
-  cards: number; // cards taken from stock per pack
   maxQty: number; // 0 when sold out
 }
 
