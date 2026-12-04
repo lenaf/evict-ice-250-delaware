@@ -17,6 +17,12 @@ const nextConfig: NextConfig = {
     imageSizes: [64, 128, 256, 384],
     minimumCacheTTL: 2678400, // 31 days
   },
+  async redirects() {
+    return [
+      { source: "/shop", destination: "https://evict-ice-250-delaware.square.site/", permanent: false },
+      { source: "/shop/:path*", destination: "https://evict-ice-250-delaware.square.site/", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {
