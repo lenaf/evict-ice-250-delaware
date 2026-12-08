@@ -35,10 +35,15 @@ export default async function LettersPage() {
           const href = `/letters/${letter.slug}`;
           const count = signersByLetter[i].length;
           return (
-            <article key={letter.id} className="bg-white border-2 border-black p-6 md:p-8">
-              <h2 className="font-black text-2xl md:text-3xl leading-tight mb-1">From {letter.name}</h2>
+            <article key={letter.id} className="relative bg-white border-2 border-black hover:border-[#DC2626] p-6 md:p-8 transition">
+              <h2 className="font-black text-2xl md:text-3xl leading-tight mb-1">
+                {/* Covers the whole card so it opens the letter; the buttons sit above it. */}
+                <Link href={href} className="after:absolute after:inset-0">
+                  From {letter.name}
+                </Link>
+              </h2>
               <p className="font-bold mb-6">{letter.title}</p>
-              <div className="flex flex-wrap gap-3">
+              <div className="relative flex flex-wrap gap-3">
                 <Link href={href} className={LINK}>
                   Read the letter
                 </Link>
