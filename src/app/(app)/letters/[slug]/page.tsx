@@ -5,7 +5,7 @@ import { Section } from "@/components/Section";
 import { LETTERS_OG_IMAGE } from "@/lib/metadata";
 import { getLetterBySlug, getLetters, getSignersFromLetter } from "@/lib/letters";
 import { LetterBody } from "./LetterBody";
-import { SavePdfButton } from "./SavePdfButton";
+import { ShareButton } from "./ShareButton";
 import { SignerList } from "./SignerList";
 import { SignLetterForm } from "./SignLetterForm";
 
@@ -42,47 +42,34 @@ export default async function LetterPage({ params }: LetterPageProps) {
 
   return (
     <main className="min-h-screen">
-      <Section variant="blue" hero>
-        <div className={COLUMN}>
+      <Section variant="blue" pad="compact">
+        <div className={`${COLUMN} flex items-center justify-between gap-4`}>
           <Link
             href="/letters"
-            className="inline-block mb-5 font-bold text-sm uppercase tracking-wider text-white/80 hover:text-[#FFD600] transition"
+            className="inline-block font-bold text-sm uppercase tracking-wider text-white/80 hover:text-[#FFD600] transition"
           >
             &larr; All letters
           </Link>
-          <h1 className="font-black text-4xl md:text-5xl uppercase leading-none mb-4">{letter.title}</h1>
-          <p className="text-2xl md:text-3xl font-bold mb-8">{letter.byline}</p>
-          <a
-            href="#sign"
-            className="inline-block bg-[#DC2626] hover:bg-black text-white font-black text-lg uppercase tracking-wider px-8 py-4 border-2 border-black transition cursor-pointer"
-          >
-            Add your name &darr;
-          </a>
+          <ShareButton title={`${letter.title}: ${letter.name}`} />
         </div>
       </Section>
 
       <Section variant="white">
-        <div className={COLUMN}>
-          <div className="flex justify-end mb-3">
-            <SavePdfButton />
-          </div>
-          <article className="print-only-this border-2 border-black/10 p-6 md:p-12">
-            <div className="hidden print:block mb-8">
-              <h1 className="font-black text-3xl uppercase mb-2">{letter.title}</h1>
-              <p className="text-xl font-bold">{letter.byline}</p>
-            </div>
-            <LetterBody content={letter.body} />
-          </article>
-        </div>
+        <article className={COLUMN}>
+          <h1 className="font-black text-3xl uppercase mb-2">{letter.title}</h1>
+          <p className="text-xl font-bold mb-8">{letter.byline}</p>
+          <LetterBody content={letter.body} />
+        </article>
       </Section>
 
       <Section variant="black" id="signers" className="scroll-mt-24">
         <div className={COLUMN}>
-          <h2 className="font-black text-3xl md:text-4xl uppercase mb-2">Signed by</h2>
-          <p className="text-lg text-white/60 mb-8">
+          <h2 className="font-black text-3xl md:text-4xl uppercase mb-2">Signatories</h2>
+          <p className="text-lg text-white/60 mb-1">
             {signers.length}{" "}
             {signers.length === 1 ? `${letter.name.toLowerCase().replace(/s$/, "")} has` : `${letter.name.toLowerCase()} have`} signed
           </p>
+          <p className="text-sm text-white/60 mb-8">Titles and organizations are listed for identification only.</p>
           <SignerList signers={signers} />
         </div>
       </Section>
