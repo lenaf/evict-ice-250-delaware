@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: LetterPageProps): Promise<Met
   const letter = await getLetterBySlug((await params).slug);
   if (!letter) return {};
   const title = `${letter.title}: ${letter.name}`;
-  const description = `${letter.byline}. Read the letter and add your name.`;
+  const description = `${letter.byline}. Read the letter and see who has signed.`;
   const url = `/letters/${letter.slug}`;
   return {
     title,
