@@ -76,7 +76,7 @@ export default async function LetterPage({ params }: LetterPageProps) {
         </div>
       </Section>
 
-      <Section variant="black">
+      <Section variant="black" id="signers" className="scroll-mt-24">
         <div className={COLUMN}>
           <h2 className="font-black text-3xl md:text-4xl uppercase mb-2">Signed by</h2>
           <p className="text-lg text-white/60 mb-8">

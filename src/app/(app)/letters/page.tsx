@@ -5,7 +5,7 @@ import { LETTERS_OG_IMAGE } from "@/lib/metadata";
 import { getLetters, getSignersFromLetter } from "@/lib/letters";
 
 const title = "Public Letters";
-const description = "Read and sign the public calls to Evict ICE.";
+const description = "Read the public calls to Evict ICE and see who has signed.";
 
 export const metadata: Metadata = {
   title,
@@ -17,9 +17,12 @@ export const metadata: Metadata = {
 // Refreshed when a letter or signature changes (revalidate hooks) or every 5 minutes.
 export const revalidate = 300;
 
+const LINK =
+  "inline-block bg-white hover:bg-black text-black hover:text-white font-black text-sm uppercase tracking-wider px-5 py-3 border-2 border-black transition cursor-pointer";
+
 export default async function LettersPage() {
   const letters = await getLetters();
-  const counts = await Promise.all(letters.map(async (l) => (await getSignersFromLetter(l.id)).length));
+  const signersByLetter = await Promise.all(letters.map((l) => getSignersFromLetter(l.id)));
 
   return (
     <main className="min-h-screen">
@@ -28,23 +31,24 @@ export default async function LettersPage() {
         <p className="text-lg md:text-xl max-w-2xl">{description}</p>
       </Section>
       <Section variant="white" innerClassName="grid gap-6 md:grid-cols-2">
-        {letters.map((letter, i) => (
-          <Link
-            key={letter.id}
-            href={`/letters/${letter.slug}`}
-            className="group block bg-white border-2 border-black hover:border-[#DC2626] p-6 md:p-8 transition"
-          >
-            <h2 className="font-black text-2xl md:text-3xl leading-tight mb-6">From {letter.name}</h2>
-            <div className="flex items-center justify-between gap-4">
-              <span className="text-sm font-bold">
-                {counts[i]} {counts[i] === 1 ? "signature" : "signatures"}
-              </span>
-              <span className="font-black text-sm uppercase tracking-wider text-[#DC2626] group-hover:underline underline-offset-4">
-                Read &amp; sign &rarr;
-              </span>
-            </div>
-          </Link>
-        ))}
+        {letters.map((letter, i) => {
+          const href = `/letters/${letter.slug}`;
+          const count = signersByLetter[i].length;
+          return (
+            <article key={letter.id} className="bg-white border-2 border-black p-6 md:p-8">
+              <h2 className="font-black text-2xl md:text-3xl leading-tight mb-1">From {letter.name}</h2>
+              <p className="font-bold mb-6">{letter.title}</p>
+              <div className="flex flex-wrap gap-3">
+                <Link href={href} className={LINK}>
+                  Read the letter
+                </Link>
+                <Link href={`${href}#signers`} className={LINK}>
+                  See who signed ({count})
+                </Link>
+              </div>
+            </article>
+          );
+        })}
       </Section>
     </main>
   );
