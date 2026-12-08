@@ -42,13 +42,15 @@ export default async function LettersPage() {
                   From {letter.name}
                 </Link>
               </h2>
-              <p className="font-bold mb-6">{letter.title}</p>
+              <p className="font-bold text-black/60 mb-6">
+                {count} {count === 1 ? "signatory" : "signatories"}
+              </p>
               <div className="relative flex flex-wrap gap-3">
                 <Link href={href} className={LINK}>
                   Read the letter
                 </Link>
                 <Link href={`${href}#signers`} className={LINK}>
-                  See who signed ({count})
+                  See who signed
                 </Link>
               </div>
             </article>
