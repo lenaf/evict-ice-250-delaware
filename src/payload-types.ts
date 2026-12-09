@@ -692,7 +692,7 @@ export interface Letter {
    */
   titleExamples?: string | null;
   /**
-   * Adds an Honorific box (Rev., Dr., Rabbi) to the sign form, shown before the signer's name.
+   * Adds an Honorific box (Reverend, Doctor, Rabbi) to the sign form, shown before the signer's name.
    */
   askHonorific?: boolean | null;
   /**
@@ -735,7 +735,7 @@ export interface LetterSignature {
   id: number;
   letter: number | Letter;
   /**
-   * Shown before the name, e.g. Rev., Dr., Rabbi.
+   * Shown before the name, e.g. Reverend, Doctor, Rabbi.
    */
   honorific?: string | null;
   name: string;

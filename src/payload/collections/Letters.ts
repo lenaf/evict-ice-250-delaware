@@ -51,7 +51,7 @@ export const Letters: CollectionConfig = {
       label: "Ask for an honorific",
       type: "checkbox",
       defaultValue: false,
-      admin: { description: "Adds an Honorific box (Rev., Dr., Rabbi) to the sign form, shown before the signer's name." },
+      admin: { description: "Adds an Honorific box (Reverend, Doctor, Rabbi) to the sign form, shown before the signer's name." },
     },
     {
       name: "alertEmails",

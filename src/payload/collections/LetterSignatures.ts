@@ -53,7 +53,7 @@ export const LetterSignatures: CollectionConfig = {
     {
       name: "honorific",
       type: "text",
-      admin: { description: "Shown before the name, e.g. Rev., Dr., Rabbi." },
+      admin: { description: "Shown before the name, e.g. Reverend, Doctor, Rabbi." },
     },
     { name: "name", type: "text", required: true },
     { name: "title", type: "text", admin: { description: "e.g. Pastor, Executive Director." } },

@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 interface SignLetterFormProps {
-  /** Show the Honorific box (Rev., Dr.) before Full name. */
+  /** Show the Honorific box (Reverend, Doctor) before Full name. */
   askHonorific?: boolean;
   /** The letter's slug. */
   letter: string;
@@ -15,7 +15,7 @@ const INPUT =
   "w-full px-3 py-2 bg-white border-2 border-black text-base text-black placeholder:text-black/40 focus:outline-none focus:border-[#DC2626]";
 
 const FIELDS = [
-  { name: "honorific", label: "Honorific", autoComplete: "honorific-prefix", placeholder: "e.g. Rev., Dr., Rabbi" },
+  { name: "honorific", label: "Honorific", autoComplete: "honorific-prefix", placeholder: "e.g. Reverend, Doctor, Rabbi" },
   { name: "name", label: "Full name *", autoComplete: "name" },
   { name: "title", label: "Title or role *", autoComplete: "organization-title" },
   { name: "organization", label: "Organization or congregation", autoComplete: "organization" },
