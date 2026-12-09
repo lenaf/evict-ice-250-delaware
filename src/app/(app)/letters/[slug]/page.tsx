@@ -65,11 +65,10 @@ export default async function LetterPage({ params }: LetterPageProps) {
       <Section variant="black" id="signers" className="scroll-mt-24">
         <div className={COLUMN}>
           <h2 className="font-black text-3xl md:text-4xl uppercase mb-2">Signatories</h2>
-          <p className="text-lg text-white/60 mb-1">
+          <p className="text-lg text-white/60 mb-8">
             {signers.length}{" "}
             {signers.length === 1 ? `${letter.name.toLowerCase().replace(/s$/, "")} has` : `${letter.name.toLowerCase()} have`} signed
           </p>
-          <p className="text-sm text-white/60 mb-8">Titles and organizations are listed for identification only.</p>
           <SignerList signers={signers} />
         </div>
       </Section>
