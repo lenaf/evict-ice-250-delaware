@@ -21,6 +21,7 @@ export async function POST(request: Request) {
   if (clean(body.website)) return NextResponse.json({ ok: true });
 
   const slug = clean(body.letter);
+  const honorific = clean(body.honorific);
   const name = clean(body.name);
   const title = clean(body.title);
   const organization = clean(body.organization);
@@ -52,6 +53,7 @@ export async function POST(request: Request) {
       collection: "letter-signatures",
       data: {
         letter,
+        honorific,
         name,
         title,
         organization,
@@ -68,7 +70,7 @@ export async function POST(request: Request) {
     if (alertTo.length) {
       try {
         const reviewUrl = `${getSiteUrl()}/letters/review/${signature.id}?token=${getReviewTokenFromId(signature.id)}`;
-        await sendPendingSignatureEmail(alertTo, { name, title, organization, email }, letterDoc.name, reviewUrl);
+        await sendPendingSignatureEmail(alertTo, { honorific, name, title, organization, email }, letterDoc.name, reviewUrl);
       } catch (err) {
         console.error("[letters/sign] alert email failed:", err);
       }

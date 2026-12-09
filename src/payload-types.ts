@@ -692,6 +692,10 @@ export interface Letter {
    */
   titleExamples?: string | null;
   /**
+   * Adds an Honorific box (Rev., Dr., Rabbi) to the sign form, shown before the signer's name.
+   */
+  askHonorific?: boolean | null;
+  /**
    * Who gets an email to review each new website signature on this letter.
    */
   alertEmails?:
@@ -730,6 +734,10 @@ export interface Letter {
 export interface LetterSignature {
   id: number;
   letter: number | Letter;
+  /**
+   * Shown before the name, e.g. Rev., Dr., Rabbi.
+   */
+  honorific?: string | null;
   name: string;
   /**
    * e.g. Pastor, Executive Director.
@@ -1272,6 +1280,7 @@ export interface LettersSelect<T extends boolean = true> {
   title?: T;
   byline?: T;
   titleExamples?: T;
+  askHonorific?: T;
   alertEmails?:
     | T
     | {
@@ -1288,6 +1297,7 @@ export interface LettersSelect<T extends boolean = true> {
  */
 export interface LetterSignaturesSelect<T extends boolean = true> {
   letter?: T;
+  honorific?: T;
   name?: T;
   title?: T;
   organization?: T;

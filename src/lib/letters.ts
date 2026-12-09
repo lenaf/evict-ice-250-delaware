@@ -2,6 +2,7 @@ import { getPayload } from "@/lib/payload";
 import type { Letter } from "@/payload-types";
 
 export interface PublicSigner {
+  honorific?: string | null;
   id: number;
   name: string;
   title?: string | null;
@@ -38,7 +39,7 @@ export async function getSignersFromLetter(letterId: number): Promise<PublicSign
     const result = await payload.find({
       collection: "letter-signatures",
       where: { and: [{ letter: { equals: letterId } }, { status: { equals: "approved" } }] },
-      select: { name: true, title: true, organization: true },
+      select: { honorific: true, name: true, title: true, organization: true },
       sort: "signedAt",
       limit: 0,
       pagination: false,

@@ -149,12 +149,12 @@ const escapeHtml = (s: string) =>
 
 export async function sendPendingSignatureEmail(
   to: string[],
-  signer: { name: string; title: string; organization?: string; email: string },
+  signer: { honorific?: string; name: string; title: string; organization?: string; email: string },
   letterName: string,
   reviewUrl: string,
 ) {
   const rows = [
-    ["Name", signer.name],
+    ["Name", [signer.honorific, signer.name].filter(Boolean).join(" ")],
     ["Title or role", signer.title],
     ["Organization", signer.organization || "—"],
     ["Email", signer.email],

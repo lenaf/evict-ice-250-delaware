@@ -37,7 +37,7 @@ export const LetterSignatures: CollectionConfig = {
   admin: {
     useAsTitle: "name",
     group: "Coalition",
-    defaultColumns: ["name", "title", "organization", "letter", "status", "source", "signedAt"],
+    defaultColumns: ["honorific", "name", "title", "organization", "letter", "status", "source", "signedAt"],
     listSearchableFields: ["name", "title", "organization", "email"],
     description:
       "People who signed a public letter. Website signatures arrive as “Pending review”; set them to Approved to list them. Use “Create New” to add someone who signed outside the website.",
@@ -50,6 +50,11 @@ export const LetterSignatures: CollectionConfig = {
   },
   fields: [
     { name: "letter", type: "relationship", relationTo: "letters", required: true, index: true },
+    {
+      name: "honorific",
+      type: "text",
+      admin: { description: "Shown before the name, e.g. Rev., Dr., Rabbi." },
+    },
     { name: "name", type: "text", required: true },
     { name: "title", type: "text", admin: { description: "e.g. Pastor, Executive Director." } },
     { name: "organization", type: "text", admin: { description: "Organization or congregation." } },

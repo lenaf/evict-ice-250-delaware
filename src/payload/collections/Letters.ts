@@ -47,6 +47,13 @@ export const Letters: CollectionConfig = {
       admin: { description: "Placeholder in the sign form's Title box, e.g. Pastor, Rabbi, Imam." },
     },
     {
+      name: "askHonorific",
+      label: "Ask for an honorific",
+      type: "checkbox",
+      defaultValue: false,
+      admin: { description: "Adds an Honorific box (Rev., Dr., Rabbi) to the sign form, shown before the signer's name." },
+    },
+    {
       name: "alertEmails",
       label: "Signature alert emails",
       type: "array",

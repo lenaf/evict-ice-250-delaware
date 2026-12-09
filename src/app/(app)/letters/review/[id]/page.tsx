@@ -59,7 +59,7 @@ export default async function ReviewSignaturePage({ params, searchParams }: Revi
 
   const details = [
     ["Letter", letter ? `From ${letter.name}` : ""],
-    ["Name", signature.name],
+    ["Name", [signature.honorific, signature.name].filter(Boolean).join(" ")],
     ["Title or role", signature.title],
     ["Organization", signature.organization],
     ["Email", signature.email],

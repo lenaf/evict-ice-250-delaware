@@ -3,6 +3,8 @@
 import { useState } from "react";
 
 interface SignLetterFormProps {
+  /** Show the Honorific box (Rev., Dr.) before Full name. */
+  askHonorific?: boolean;
   /** The letter's slug. */
   letter: string;
   /** Placeholder for the Title box. */
@@ -13,6 +15,7 @@ const INPUT =
   "w-full px-3 py-2 bg-white border-2 border-black text-base text-black placeholder:text-black/40 focus:outline-none focus:border-[#DC2626]";
 
 const FIELDS = [
+  { name: "honorific", label: "Honorific", autoComplete: "honorific-prefix", placeholder: "e.g. Rev., Dr., Rabbi" },
   { name: "name", label: "Full name *", autoComplete: "name" },
   { name: "title", label: "Title or role *", autoComplete: "organization-title" },
   { name: "organization", label: "Organization or congregation", autoComplete: "organization" },
@@ -21,8 +24,8 @@ const FIELDS = [
 
 type Values = Record<(typeof FIELDS)[number]["name"] | "website", string>;
 
-export const SignLetterForm: React.FC<SignLetterFormProps> = ({ letter, titleExamples }) => {
-  const [values, setValues] = useState<Values>({ name: "", title: "", organization: "", email: "", website: "" });
+export const SignLetterForm: React.FC<SignLetterFormProps> = ({ askHonorific = false, letter, titleExamples }) => {
+  const [values, setValues] = useState<Values>({ honorific: "", name: "", title: "", organization: "", email: "", website: "" });
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "already" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
   const complete = [values.name, values.title, values.email].every((v) => v.trim());
@@ -60,14 +63,14 @@ export const SignLetterForm: React.FC<SignLetterFormProps> = ({ letter, titleExa
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="grid gap-4 md:grid-cols-2">
-        {FIELDS.map((f) => (
+        {FIELDS.filter((f) => askHonorific || f.name !== "honorific").map((f) => (
           <label key={f.name} className="block">
             <span className="block text-sm font-bold mb-1">{f.label}</span>
             <input
               type={"type" in f ? f.type : "text"}
               name={f.name}
               autoComplete={f.autoComplete}
-              placeholder={f.name === "title" && titleExamples ? `e.g. ${titleExamples}` : undefined}
+              placeholder={"placeholder" in f ? f.placeholder : f.name === "title" && titleExamples ? `e.g. ${titleExamples}` : undefined}
               maxLength={200}
               value={values[f.name]}
               onChange={(e) => setValues({ ...values, [f.name]: e.target.value })}

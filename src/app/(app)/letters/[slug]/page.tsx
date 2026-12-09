@@ -78,7 +78,7 @@ export default async function LetterPage({ params }: LetterPageProps) {
         <div className={COLUMN}>
           <h2 className="font-black text-3xl md:text-4xl uppercase mb-6">Add your name</h2>
           <div className="bg-white text-black border-2 border-black p-6 md:p-8">
-            <SignLetterForm letter={letter.slug} titleExamples={letter.titleExamples} />
+            <SignLetterForm askHonorific={!!letter.askHonorific} letter={letter.slug} titleExamples={letter.titleExamples} />
           </div>
         </div>
       </Section>
