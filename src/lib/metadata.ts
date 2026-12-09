@@ -14,9 +14,9 @@ export const DEFAULT_OG_IMAGE = [
 // Preview image for /letters and each letter page.
 export const LETTERS_OG_IMAGE = [
   {
-    url: "/photos/campaign/rally-megaphone-crowd.jpg",
-    width: 1800,
-    height: 1199,
-    alt: "Crowd rallying with Evict ICE signs outside 250 Delaware",
+    url: "/photos/campaign/letters-og.jpg",
+    width: 1200,
+    height: 630,
+    alt: "200+ faith and community leaders join public call to Evict ICE from 250 Delaware",
   },
 ];
